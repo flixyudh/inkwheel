@@ -48,6 +48,8 @@ export default function Room() {
   }
   const friends = view.mode === 'friends';
   const isHost = view.hostId === me.id;
+  // Quick, Ranked and Event rooms wait in a lobby until their first player presses Play.
+  const waiting = !friends && view.phase === 'lobby';
   const track = view.trackId ? TRACK_INDEX.find((x) => x.id === view.trackId) : undefined;
   const world = track ? WORLDS.find((w) => w.id === track.worldId) : undefined;
   const fillLeft = view.fillEndsAt ? Math.max(0, Math.ceil((view.fillEndsAt - (Date.now() + (view.serverTime - Date.now()))) / 1000)) : null;
@@ -61,9 +63,9 @@ export default function Room() {
         <div className="screen-head">
           <div className="col tight grow">
             <span className="label muted">{t(`mode.${view.mode}`, view.mode)}{view.code ? ` · ${t('room.code', 'Code')} ${view.code}` : ''}</span>
-            <h1>{friends ? t('room.lobby', 'Friends Room') : t('room.finding', 'Finding racers')}</h1>
+            <h1>{friends ? t('room.lobby', 'Friends Room') : waiting ? t('room.ready2', 'Ready to race?') : t('room.finding', 'Finding racers')}</h1>
           </div>
-          {fillLeft !== null && !friends && <span className="pill mono">00:{String(fillLeft).padStart(2, '0')}</span>}
+          {fillLeft !== null && !friends && !waiting && <span className="pill mono">00:{String(fillLeft).padStart(2, '0')}</span>}
         </div>
         <div className="screen-body">
           <div className="card pad">
@@ -81,6 +83,15 @@ export default function Room() {
           </div>
           {friends && view.code && <InviteBar code={view.code} />}
           {friends && isHost && <HostControls track={track} />}
+          {waiting && isHost && view.mode === 'quick' && (
+            <div className="card pad col">
+              <label className="row between">
+                <span className="col tight"><span>{t('room.botNow', 'Race against bots right away')}</span><span className="label muted">{t('room.botNowHint', 'Off: Play looks for other players first, and bots fill any empty seats.')}</span></span>
+                <Switch checked={view.botFill} onChange={(v) => sendRoom('room.host.botFill', { on: v })} label={t('room.botNow', 'Race against bots right away')} />
+              </label>
+            </div>
+          )}
+          {waiting && !isHost && <div className="card pad"><span className="label muted">{t('room.waitHost', 'Waiting for the party leader to press Play.')}</span></div>}
           <div className="row between">
             <span className="title">{t('room.grid', 'Grid')}</span>
             <span className="label muted">{t('room.ready', { n: ready, defaultValue: '{{n}} / 8 ready' })}</span>
@@ -94,6 +105,7 @@ export default function Room() {
           <div className="actions">
             <Button onClick={() => void leaveRoom()} icon="logout">{t('room.leave', 'Leave')}</Button>
             {friends && !mine?.ready && <Button variant="secondary" onClick={() => sendRoom('room.ready')}>{t('room.imReady', 'Ready')}</Button>}
+            {waiting && isHost && <Button variant="primary" icon="play_arrow" onClick={() => sendRoom('room.play')}>{t('room.play', 'Play')}</Button>}
             {friends && isHost && <Button variant="primary" disabled={!view.trackId} reason={t('room.pickTrack', 'The host picks the track.')} onClick={() => sendRoom('room.host.start')}>{t('room.start', 'Start race')}</Button>}
           </div>
         </div>

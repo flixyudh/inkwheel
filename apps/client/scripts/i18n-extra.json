@@ -144,8 +144,8 @@
     "Lompatan di depan: roda bulat"
   ],
   "home.modeHint.quick": [
-    "8-racer room fills in under 8 s",
-    "Ruang 8 pembalap terisi kurang dari 8 detik"
+    "8 racers, bots fill empty seats",
+    "8 pembalap, bot mengisi kursi kosong"
   ],
   "home.modeHint.ranked": [
     "Win LP and climb the leagues",

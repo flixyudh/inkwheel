@@ -322,6 +322,10 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
     if (b.rewards && !['compensation', 'celebration'].includes(b.type)) fail(400, 'BAD_REQUEST', 'rewards are only for compensation or season celebrations');
     if (b.rewards?.items?.some((i) => !ITEMS_BY_ID.has(i))) fail(400, 'BAD_REQUEST', 'items');
     if (b.rewards && ((b.rewards.gems ?? 0) > 100 || (b.rewards.coins ?? 0) > 2000) && !can(s.roles, 'grantUnlimited')) fail(403, 'FORBIDDEN', 'over the compensation policy; ask an Admin');
+    const startsAt = b.startsAt ? new Date(b.startsAt) : new Date();
+    const expiresAt = new Date(b.expiresAt);
+    if (Number.isNaN(expiresAt.getTime()) || Number.isNaN(startsAt.getTime())) fail(400, 'BAD_REQUEST', 'a valid expiry date is required');
+    if (expiresAt <= startsAt) fail(400, 'BAD_REQUEST', 'expiry must be after the send time');
     const audience = normalizeAudience(b.audience ?? { all: true }, b.type === 'offer');
     const row = await db
       .insertInto('inbox_broadcasts')
@@ -333,8 +337,8 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
         link: b.link ?? null,
         audience: JSON.stringify(audience),
         channels: b.channels?.length ? b.channels : ['inbox'],
-        starts_at: b.startsAt ? new Date(b.startsAt) : new Date(),
-        expires_at: new Date(b.expiresAt),
+        starts_at: startsAt,
+        expires_at: expiresAt,
         created_by: s.id,
       })
       .returning('id')

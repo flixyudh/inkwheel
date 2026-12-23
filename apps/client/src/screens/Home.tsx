@@ -131,7 +131,7 @@ export default function Home() {
             <Icon name="more_horiz" />
           </button>
         </div>
-        <p className="label muted center">{t(`home.modeHint.${mode}`, mode === 'quick' ? '8-racer room fills in under 8 s' : mode === 'ranked' ? 'Win LP and climb the leagues' : '60 tracks across 12 worlds')}</p>
+        <p className="label muted center">{t(`home.modeHint.${mode}`, mode === 'quick' ? '8 racers, bots fill empty seats' : mode === 'ranked' ? 'Win LP and climb the leagues' : '60 tracks across 12 worlds')}</p>
         <Button variant="primary" size="xl" icon="play_arrow" block loading={busy} onClick={() => void go()}>
           {me.tutorialDone ? t('home.raceNow', 'Race Now') : t('home.firstRace', 'Start your first race')}
         </Button>

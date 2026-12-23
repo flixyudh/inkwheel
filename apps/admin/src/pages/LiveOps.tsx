@@ -179,10 +179,10 @@ export function Events() {
         { name: 'endsAt', label: 'Ends', type: 'datetime-local', required: true },
         { name: 'tracks', label: 'Track ids (comma separated)', required: true },
         { name: 'gravityScale', label: 'Gravity scale (empty = normal, 0.5 to 1.5)', type: 'number' },
-        { name: 'surface', label: 'Surface everywhere (empty = normal)', type: 'select', options: ['', 'ice', 'snow', 'mud', 'sand', 'bounce'] },
+        { name: 'surface', label: 'Surface everywhere (empty = normal)', type: 'select', options: ['', 'ice', 'snow', 'mud', 'sand'] },
         { name: 'theme', label: 'Look', type: 'select', options: ['', 'night'] },
         { name: 'weather', label: 'Weather (empty = none; random = rolled per race). Changes physics for everyone', type: 'select', options: ['', 'random', 'rain', 'storm', 'snow', 'wind', 'fog', 'sandstorm'] },
-        { name: 'shop', label: 'Ticket shop as JSON, for example [{"itemId":"ink_010","price":40}]', type: 'textarea' },
+        { name: 'shop', label: 'Ticket shop as JSON, for example [{"itemId":"ink_010","tickets":40}]', type: 'textarea' },
       ]} body={(v) => ({
         kind: v.kind,
         name: bi(v, 'name'),
@@ -227,7 +227,7 @@ export function Broadcasts() {
           { name: 'rewards', label: 'Rewards as JSON, for example {"coins":500} (optional)' },
           { name: 'startsAt', label: 'Send at (empty = now)', type: 'datetime-local' },
           { name: 'endsAt', label: 'Expires', type: 'datetime-local' },
-        ]} body={(v) => ({ type: v.type, title: bi(v, 'title'), body: bi(v, 'body'), audience: JSON.parse(v.audience || '{"all":true}') as unknown, channels: (v.channels || 'inbox').split(',').map((x) => x.trim()), rewards: v.rewards ? (JSON.parse(v.rewards) as unknown) : undefined, startsAt: toIso(v.startsAt ?? ''), endsAt: toIso(v.endsAt ?? '') })} />
+        ]} body={(v) => ({ type: v.type, title: bi(v, 'title'), body: bi(v, 'body'), audience: JSON.parse(v.audience || '{"all":true}') as unknown, channels: (v.channels || 'inbox').split(',').map((x) => x.trim()), rewards: v.rewards ? (JSON.parse(v.rewards) as unknown) : undefined, startsAt: toIso(v.startsAt ?? ''), expiresAt: toIso(v.endsAt ?? '') })} />
         <Act label="Compensation" path="/compensation" after={() => void r.reload()} fields={[
           { name: 'scope', label: 'Who', type: 'select', options: ['active24h', 'race'] },
           { name: 'raceId', label: 'Race id (when Who is race)' },
@@ -241,7 +241,7 @@ export function Broadcasts() {
       </span>
     }>
       <Loading error={r.error} loading={r.loading} />
-      <Table rows={r.data ?? []} cols={['type', ['title', (x) => fmt((x.title as Row)?.en)], ['audience', (x) => fmt(x.audience)], ['rewards', (x) => fmt(x.rewards)], 'starts_at', 'ends_at', 'status', ['', (x) => (x.status !== 'cancelled' ? <Act label="Cancel" path={`/broadcasts/${String(x.id)}/cancel`} danger after={() => void r.reload()} /> : null)]]} />
+      <Table rows={r.data ?? []} cols={['type', ['title', (x) => fmt((x.title as Row)?.en)], ['audience', (x) => fmt(x.audience)], ['rewards', (x) => fmt(x.rewards)], 'starts_at', 'expires_at', ['status', (x) => (new Date(String(x.expires_at)) <= new Date() ? 'ended' : new Date(String(x.starts_at)) > new Date() ? 'scheduled' : 'live')], ['', (x) => (new Date(String(x.expires_at)) > new Date() ? <Act label="Cancel" path={`/broadcasts/${String(x.id)}/cancel`} danger after={() => void r.reload()} /> : null)]]} />
     </Page>
   );
 }

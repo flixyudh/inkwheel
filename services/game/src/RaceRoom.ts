@@ -96,16 +96,12 @@ export class RaceRoom extends Room {
     if (options.mode === 'tour') this.maxClients = 1;
     this.hostId = options.hostId ?? null;
     this.trackId = options.trackId ?? null;
-    this.phase = options.mode === 'friends' ? 'lobby' : 'filling';
-    if (options.mode === 'quick' || options.mode === 'ranked' || options.mode === 'event') {
-      const ms = (this.cfg.race.fillWindowMs as Record<string, number>)[options.mode] ?? 8000;
-      this.fillEndsAt = Date.now() + ms;
-      this.clock.setTimeout(() => void this.lockAndStart(), ms / SCALE);
-    }
-    if (options.mode === 'friends') {
-      this.autoDispose = false;
-      this.clock.setInterval(() => this.idleCheck(), 60_000);
-    }
+    // Friends rooms and matchmade rooms both wait in a lobby. A matchmade room starts searching (and its fill timer)
+    // only when its first player presses Play; tour races still start on join.
+    this.phase = options.mode === 'tour' ? 'filling' : 'lobby';
+    this.botFill = options.mode === 'friends';
+    if (options.mode === 'friends') this.autoDispose = false;
+    if (this.waits()) this.clock.setInterval(() => this.idleCheck(), 30_000);
     await this.syncMetadata();
     this.registerMessages();
     this.setSimulationInterval((dt) => this.update(dt), 1000 / TICK_HZ);
@@ -168,12 +164,12 @@ export class RaceRoom extends Room {
       idle: false,
       partyId,
     });
-    if (!this.hostId && this.opts.mode === 'friends') this.hostId = playerId;
+    if (!this.hostId && this.waits()) this.hostId = playerId;
     await this.setPresence(playerId, 'room');
     this.broadcastState();
     await this.syncMetadata();
     if (this.opts.mode === 'tour') void this.lockAndStart();
-    else if (this.seats.filter((s) => s.player).length >= MAX_SEATS && this.opts.mode !== 'friends') void this.lockAndStart();
+    else if (this.seats.filter((s) => s.player).length >= MAX_SEATS && this.opts.mode !== 'friends' && this.phase === 'filling') void this.lockAndStart();
   }
 
   override async onLeave(client: Client, code?: number): Promise<void> {
@@ -301,7 +297,7 @@ export class RaceRoom extends Room {
       this.broadcastState();
     });
     this.onMessage('room.host.botFill', (client, msg: { on?: boolean }) => {
-      if (!this.isHost(client) || this.isLocked()) return;
+      if (!this.isWaitHost(client) || this.isLocked()) return;
       this.botFill = !!msg?.on;
       this.broadcastState();
     });
@@ -324,6 +320,19 @@ export class RaceRoom extends Room {
       s.client?.send('room.kicked', { reason: 'host' });
       s.client?.leave(4004, 'ROOM_KICKED');
     });
+    // Quick, Ranked and Event: the first player presses Play. With bots on, the race starts at once with bots in the empty seats;
+    // otherwise the room opens to the matchmaker for its fill window, and bots fill whatever is still empty.
+    this.onMessage('room.play', (client) => {
+      if (this.opts.mode === 'friends' || this.opts.mode === 'tour' || !this.isWaitHost(client) || this.phase !== 'lobby') return;
+      if (this.botFill && this.opts.mode === 'quick') return void this.lockAndStart();
+      const ms = (this.cfg.race.fillWindowMs as Record<string, number>)[this.opts.mode] ?? 8000;
+      this.phase = 'filling';
+      this.fillEndsAt = Date.now() + ms;
+      this.clock.setTimeout(() => void this.lockAndStart(), ms / SCALE);
+      this.broadcastState();
+      void this.syncMetadata();
+      if (this.seats.filter((x) => x.player).length >= MAX_SEATS) void this.lockAndStart();
+    });
     this.onMessage('room.host.start', (client) => {
       if (!this.isHost(client) || this.phase !== 'lobby') return;
       if (!this.trackId) return client.send('room.error', { code: 'VALIDATION' });
@@ -337,6 +346,18 @@ export class RaceRoom extends Room {
         this.broadcastState();
       }
     });
+  }
+
+  /** True for rooms that wait in a lobby for a host: Friends rooms and the first player's matchmade room. */
+  private waits(): boolean {
+    return this.opts.mode !== 'tour';
+  }
+
+  /** The host of a waiting matchmade room (Quick, Ranked, Event) while it is still in its lobby. */
+  private isWaitHost(client: Client): boolean {
+    const pid = (client.userData as { playerId?: string })?.playerId;
+    if (this.opts.mode === 'friends') return pid === this.hostId;
+    return this.waits() && this.phase === 'lobby' && pid === this.hostId;
   }
 
   private isHost(client: Client): boolean {
@@ -404,9 +425,11 @@ export class RaceRoom extends Room {
   }
 
   private idleCheck(): void {
-    if (this.opts.mode !== 'friends' || this.phase !== 'lobby') return;
+    if (!this.waits() || this.phase !== 'lobby') return;
     const humans = this.seats.filter((s) => s.player && s.client);
-    if (!humans.length || Date.now() - (this.lastActivity ?? this.createdAt.getTime()) > this.cfg.race.friendsRoomIdleCloseMs) {
+    // A matchmade waiting room is for the next minute or two, not for hours.
+    const limit = this.opts.mode === 'friends' ? this.cfg.race.friendsRoomIdleCloseMs : 3 * 60_000;
+    if (!humans.length || Date.now() - (this.lastActivity ?? this.createdAt.getTime()) > limit) {
       this.broadcast('room.closed', { reason: 'idle' });
       void this.disconnect();
     }
@@ -751,7 +774,7 @@ export class RaceRoom extends Room {
     const free = MAX_SEATS - humans.length;
     await this.setMetadata({ mode: this.opts.mode, region: this.opts.region, avgRating: avg, free, phase: this.phase, players: humans.map((s) => s.player!.id), eventId: this.opts.eventId ?? null } as never);
     const key = `mm:${this.opts.mode}:${this.opts.region}`;
-    if ((this.opts.mode === 'quick' || this.opts.mode === 'ranked' || this.opts.mode === 'event') && !this.isLocked() && free > 0) await vk().zadd(key, avg, this.roomId);
+    if ((this.opts.mode === 'quick' || this.opts.mode === 'ranked' || this.opts.mode === 'event') && this.phase === 'filling' && free > 0) await vk().zadd(key, avg, this.roomId);
     else await vk().zrem(key, this.roomId);
     if (this.opts.mode === 'friends') {
       await vk().hset(`room:${this.roomId}`, { mode: 'friends', host: this.hostId ?? '', locked: this.hostLocked ? '1' : '0', phase: this.phase, players: JSON.stringify(humans.map((s) => s.player!.id)) });
@@ -768,6 +791,7 @@ export class RaceRoom extends Room {
   /** Remote call from the matchmaker: can this party sit here? */
   canSeat(playerIds: string[]): boolean {
     if (this.isLocked() || this.hostLocked) return false;
+    if (this.opts.mode !== 'friends' && this.phase !== 'filling') return false;
     return MAX_SEATS - this.seats.filter((s) => s.player).length >= playerIds.length;
   }
 

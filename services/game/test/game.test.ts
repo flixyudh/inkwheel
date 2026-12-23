@@ -79,18 +79,29 @@ describe('race server', () => {
     await room.leave();
   });
 
-  it('puts two quick-race players in the same room and fills with bots', async () => {
+  it('waits in a lobby until Play, then lets a second player join the search and fills with bots', async () => {
     const a = await makePlayer(10);
     const b = await makePlayer(10);
     const ta = await call('/iw/queue', a.token, { mode: 'quick', waitedMs: 0 });
-    const tb = await call('/iw/queue', b.token, { mode: 'quick', waitedMs: 0 });
     expect(ta.status, JSON.stringify(ta.json)).toBe(200);
-    expect(tb.json.roomId).toBe(ta.json.roomId);
     const ca = new Client(`http://127.0.0.1:${game.port}`);
     const cb = new Client(`http://127.0.0.1:${game.port}`);
     const ra = await ca.consumeSeatReservation(ta.json.reservation);
+    const statesA: any[] = [];
+    ra.onMessage('room.state', (st) => statesA.push(st));
+    for (const m of ['race.snapshot', 'race.hash', 'race.finish', 'race.wheelAck', 'race.wheelShape', 'race.emote', 'race.resync']) ra.onMessage(m, () => undefined);
+    // Nothing starts by itself, and the waiting room is not offered to other players.
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(statesA.at(-1).phase).toBe('lobby');
+    const stray = await call('/iw/queue', b.token, { mode: 'quick', waitedMs: 0 });
+    expect(stray.json.roomId).not.toBe(ta.json.roomId);
+    ra.send('room.play');
+    await new Promise((r) => setTimeout(r, 150));
+    expect(statesA.some((x) => x.phase === 'filling')).toBe(true);
+    const tb = await call('/iw/queue', b.token, { mode: 'quick', waitedMs: 0 });
+    expect(tb.json.roomId).toBe(ta.json.roomId);
     const rb = await cb.consumeSeatReservation(tb.json.reservation);
-    for (const r of [ra, rb]) for (const m of ['race.snapshot', 'race.hash', 'race.finish', 'race.wheelAck', 'race.wheelShape', 'room.state', 'race.emote', 'race.resync']) r.onMessage(m, () => undefined);
+    for (const r of [rb]) for (const m of ['race.snapshot', 'race.hash', 'race.finish', 'race.wheelAck', 'race.wheelShape', 'room.state', 'race.emote', 'race.resync']) r.onMessage(m, () => undefined);
     const done = (r: typeof ra) => new Promise<any>((resolve) => r.onMessage('race.results', resolve));
     // b drops mid-race; a bot drives; b rejoins with a fresh ticket.
     setTimeout(() => void rb.leave(false), 1200);
@@ -116,6 +127,7 @@ describe('race server', () => {
     for (const m of ['race.snapshot', 'race.hash', 'race.finish', 'race.wheelAck', 'race.wheelShape', 'race.emote', 'race.resync']) r.onMessage(m, () => undefined);
     const states: any[] = [];
     r.onMessage('room.state', (st) => states.push(st));
+    r.send('room.play');
     const res = await new Promise<any>((resolve) => r.onMessage('race.results', resolve));
     const racing = states.find((x) => x.phase === 'racing');
     expect(racing.trackId).toBe('w01t2');

@@ -41,5 +41,10 @@
  "auth.signoutBody": "Keluar dari perangkat ini? Progresmu tersimpan di akunmu.",
  "room.needLevel": "Capai level {{level}} untuk membuka mode ini.",
  "tour.stars": "Bintang",
- "common.progress": "Kemajuan"
+ "common.progress": "Kemajuan",
+ "room.ready2": "Siap balapan?",
+ "room.botNow": "Balapan lawan bot sekarang",
+ "room.botNowHint": "Mati: Main mencari pemain lain dulu, bot mengisi kursi yang kosong.",
+ "room.waitHost": "Menunggu pemimpin grup menekan Main.",
+ "room.play": "Main"
 }

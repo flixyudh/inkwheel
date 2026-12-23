@@ -63,6 +63,7 @@ async function bot(i) {
       room.onMessage('room.state', (v) => { phase = v.phase; });
       room.onMessage('race.snapshot', () => { snaps++; const n = performance.now(); if (lastSnap && n - lastSnap > 250) gaps++; lastSnap = n; });
       room.send('room.ready');
+      room.send('room.play');
       const res = await new Promise((resolve) => {
         const to = setTimeout(() => resolve(null), 480000);
         room.onMessage('race.results', (d) => { gotRes = true; clearTimeout(to); resolve(d); });

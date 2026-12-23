@@ -6,6 +6,7 @@ import { activeConfig, closeQueues, closeValkey, createPlayer, reloadConfig, vk 
 import { buildAdmin } from '../src/app.js';
 import { bootstrapOwner } from '../src/routes/auth.js';
 import { hashPassword, totp } from '../src/security.js';
+import { TRACK_INDEX } from '@inkwheel/catalog';
 import { checkSeason } from '../src/routes/liveops.js';
 
 let app: FastifyInstance;
@@ -202,5 +203,37 @@ describe('live-ops', () => {
     const dash = await app.inject({ method: 'GET', url: '/admin/api/dashboard', headers: owner });
     expect(dash.json().revenueTodayIdr).toBe(10000);
     void hashPassword;
+  });
+});
+
+describe('forms send what the server reads', () => {
+  it('accepts the exact payloads the admin screens send', async () => {
+    const h = await signIn(OWNER.email, OWNER.password);
+    const post = (url: string, payload: Record<string, unknown>) => app.inject({ method: 'POST', url: `/admin/api${url}`, headers: h, payload: { reason: 'test', ...payload } });
+    const local = (d: Date) => new Date(d.toISOString().slice(0, 16)).toISOString();
+    const in1h = local(new Date(Date.now() + 3_600_000));
+    const in2d = local(new Date(Date.now() + 2 * 86_400_000));
+    const bi = (x: string) => ({ en: x, id: `${x} id` });
+
+    const b = await post('/broadcasts', { type: 'announcement', title: bi('Hi'), body: bi('Body'), audience: { all: true }, channels: ['inbox'], startsAt: undefined, expiresAt: in2d });
+    expect(b.statusCode, b.body).toBe(200);
+    const noExpiry = await post('/broadcasts', { type: 'announcement', title: bi('Hi'), body: bi('Body'), audience: { all: true } });
+    expect(noExpiry.statusCode).toBe(400);
+    const list = await app.inject({ method: 'GET', url: '/admin/api/broadcasts', headers: h });
+    expect(list.json().some((x: { id: string }) => x.id === b.json().id)).toBe(true);
+    const cancel = await post(`/broadcasts/${b.json().id}/cancel`, {});
+    expect(cancel.statusCode, cancel.body).toBe(200);
+
+    const comp = await post('/compensation', { scope: 'active24h', rewards: { coins: 50 }, title: bi('Sorry'), body: bi('Sorry') });
+    expect(comp.statusCode, comp.body).toBe(200);
+
+    const in3d = local(new Date(Date.now() + 3 * 86_400_000));
+    const ev = await post('/events', { kind: 'twist', name: bi('Ice day'), startsAt: in1h, endsAt: in3d, tracks: [TRACK_INDEX[0]!.id], twist: { surface: 'ice' } });
+    expect(ev.statusCode, ev.body).toBe(200);
+
+    const inc = await post('/incidents', { symptom: 'Slow', note: 'x', banner: null });
+    expect(inc.statusCode, inc.body).toBe(200);
+    const br = await post('/breaches', { detectedAt: in1h, summary: 'x', dataKinds: [], countries: [], notifiable: false, actions: 'y' });
+    expect(br.statusCode, br.body).toBe(200);
   });
 });

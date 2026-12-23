@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDate } from '../i18n/index.js';
 import { ApiFail, post } from '../net/api.js';
@@ -24,7 +24,13 @@ interface ConsentView {
  */
 export default function AgeCheck() {
   const me = useSession((s) => s.me)!;
+  // Nothing to ask a player who needs no consent (an adult): leave this screen instead of showing a parent panel.
+  const done = me.ageBand !== 'unknown' && me.consentStatus === 'not_needed';
+  useEffect(() => {
+    if (done) useNav.getState().reset();
+  }, [done]);
   if (me.ageBand === 'unknown') return <AgeForm />;
+  if (done) return null;
   return <ConsentPanel />;
 }
 

@@ -190,7 +190,7 @@ textarea.input { min-height: 96px; resize: vertical; padding: var(--space-2) var
 .loadout-card { position: absolute; left: var(--space-3); top: var(--space-2); max-width: 240px; padding: var(--space-3); }
 .mode-seg { display: flex; gap: var(--space-1); }
 .mode-seg button { flex: 1; min-height: 44px; border: var(--border); border-radius: var(--radius-m); background: var(--c-surface); font-weight: 700; cursor: pointer; }
-.mode-seg button[aria-pressed='true'] { background: var(--c-primary); color: var(--c-on-primary); }
+.mode-seg button[aria-pressed='true'], .mode-seg button[aria-checked='true'] { background: var(--c-primary); color: var(--c-on-primary); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 button.card.mini, .mini { padding: var(--space-3); display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left; }
 .roomchat .chatlines { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; }
