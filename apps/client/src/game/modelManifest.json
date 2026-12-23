@@ -1,0 +1,650 @@
+{
+ "_note": "Maps game keys to CC0 glTF models (see docs/assets/ASSETS.md). m = '<pack>/<file>' (a list picks one per placement), h = target height in metres, w / l = target width or length (the larger of x and z), anchor = bottom (default), center or top. Keys with no entry keep their procedural model in models.ts. palettes recolour a whole pack by material name.",
+ "props": {
+  "tree_round": {
+   "m": [
+    "fantasy-town/tree-high-round",
+    "nature-kit/tree_oak",
+    "nature-kit/tree_default"
+   ],
+   "h": 4.4
+  },
+  "tree_pine": {
+   "m": [
+    "fantasy-town/tree",
+    "fantasy-town/tree-high",
+    "fantasy-town/tree-crooked",
+    "fantasy-town/tree-high-crooked"
+   ],
+   "h": 5.2
+  },
+  "tree_snow": {
+   "m": [
+    "platformer-kit/tree-pine-snow",
+    "holiday-kit/tree-snow-a",
+    "holiday-kit/tree-snow-b"
+   ],
+   "h": 5
+  },
+  "jungle_tree": {
+   "m": [
+    "nature-kit/tree_fat",
+    "nature-kit/tree_detailed"
+   ],
+   "h": 5.6
+  },
+  "dead_tree": {
+   "m": [
+    "graveyard-kit/pine-fall-crooked",
+    "graveyard-kit/pine-crooked"
+   ],
+   "h": 4.2
+  },
+  "palm": {
+   "m": [
+    "pirate-kit/palm-straight",
+    "pirate-kit/palm-bend",
+    "pirate-kit/palm-detailed-straight",
+    "pirate-kit/palm-detailed-bend"
+   ],
+   "h": 5
+  },
+  "bush": {
+   "m": [
+    "nature-kit/plant_bush",
+    "nature-kit/plant_bushLarge",
+    "nature-kit/plant_bushDetailed"
+   ],
+   "h": 1.3
+  },
+  "fern": {
+   "m": [
+    "nature-kit/plant_flatTall",
+    "nature-kit/grass_leafsLarge"
+   ],
+   "h": 1.3
+  },
+  "flower": {
+   "m": [
+    "nature-kit/flower_redA",
+    "nature-kit/flower_yellowA",
+    "nature-kit/flower_purpleA",
+    "nature-kit/flower_redB",
+    "nature-kit/flower_yellowC"
+   ],
+   "h": 0.8
+  },
+  "fence": {
+   "m": [
+    "nature-kit/fence_simple"
+   ],
+   "w": 2.6
+  },
+  "rock_small": {
+   "m": [
+    "fantasy-town/rock-small",
+    "nature-kit/rock_smallA",
+    "nature-kit/rock_smallC"
+   ],
+   "h": 0.8
+  },
+  "rock_big": {
+   "m": [
+    "fantasy-town/rock-large",
+    "fantasy-town/rock-wide"
+   ],
+   "h": 2.4
+  },
+  "rock_moss": {
+   "m": [
+    "nature-kit/rock_tallB",
+    "nature-kit/rock_tallD",
+    "nature-kit/rock_tallH"
+   ],
+   "h": 2.2
+  },
+  "rock_snow": {
+   "m": [
+    "holiday-kit/rocks-medium",
+    "holiday-kit/rocks-large"
+   ],
+   "h": 1.6
+  },
+  "rock_lava": {
+   "m": [
+    "graveyard-kit/rocks-tall",
+    "nature-kit/rock_tallE"
+   ],
+   "h": 1.8
+  },
+  "barn": {
+   "m": [
+    "fantasy-town/stall-red"
+   ],
+   "h": 3.4
+  },
+  "windmill": {
+   "m": [
+    "city-industrial/windmill"
+   ],
+   "h": 9
+  },
+  "crate": {
+   "m": [
+    "pirate-kit/crate",
+    "platformer-kit/crate"
+   ],
+   "h": 1.2
+  },
+  "barrel": {
+   "m": [
+    "pirate-kit/barrel"
+   ],
+   "h": 1.3
+  },
+  "crane": {
+   "m": [
+    "castle-kit/siege-trebuchet"
+   ],
+   "h": 8
+  },
+  "container": {
+   "m": [
+    "city-industrial/shipping-container-a",
+    "city-industrial/shipping-container-b",
+    "city-industrial/shipping-container-c"
+   ],
+   "l": 5
+  },
+  "lighthouse": {
+   "m": [
+    "pirate-kit/tower-complete-large"
+   ],
+   "h": 9.5
+  },
+  "buoy": {
+   "m": [
+    "racing-kit/pylon"
+   ],
+   "h": 1.4
+  },
+  "boat": {
+   "m": [
+    "pirate-kit/boat-row-large",
+    "pirate-kit/ship-small"
+   ],
+   "l": 4.4
+  },
+  "bollard": {
+   "m": [
+    "fantasy-town/pillar-wood"
+   ],
+   "h": 1
+  },
+  "mesa": {
+   "m": [
+    "nature-kit/cliff_large_rock"
+   ],
+   "w": 9
+  },
+  "cactus": {
+   "m": [
+    "nature-kit/cactus_tall",
+    "nature-kit/cactus_short"
+   ],
+   "h": 2.6
+  },
+  "mine_cart": {
+   "m": [
+    "fantasy-town/cart"
+   ],
+   "l": 1.8
+  },
+  "snowman": {
+   "m": [
+    "holiday-kit/snowman"
+   ],
+   "h": 2.6
+  },
+  "cabin": {
+   "m": [
+    "holiday-kit/snow-bunker"
+   ],
+   "w": 3.4
+  },
+  "flag": {
+   "m": [
+    "pirate-kit/flag-high"
+   ],
+   "h": 3.2
+  },
+  "ruin_column": {
+   "m": [
+    "nature-kit/statue_columnDamaged",
+    "nature-kit/statue_column"
+   ],
+   "h": 4
+  },
+  "tent": {
+   "m": [
+    "nature-kit/tent_detailedClosed",
+    "nature-kit/tent_smallClosed"
+   ],
+   "h": 2.6
+  },
+  "temple": {
+   "m": [
+    "graveyard-kit/crypt-large"
+   ],
+   "h": 5.4
+  },
+  "vine": {
+   "m": [
+    "nature-kit/hanging_moss"
+   ],
+   "h": 3.4
+  },
+  "skyscraper": {
+   "m": [
+    "city-commercial/building-skyscraper-a",
+    "city-commercial/building-skyscraper-b",
+    "city-commercial/building-skyscraper-c",
+    "city-commercial/building-skyscraper-d",
+    "city-commercial/building-skyscraper-e"
+   ],
+   "h": 16
+  },
+  "antenna": {
+   "m": [
+    "racing-kit/radarEquipment"
+   ],
+   "h": 4.4
+  },
+  "billboard": {
+   "m": [
+    "racing-kit/billboard"
+   ],
+   "h": 5.2
+  },
+  "water_tower": {
+   "m": [
+    "city-industrial/water-tower"
+   ],
+   "h": 6.4
+  },
+  "ac_unit": {
+   "m": [
+    "city-industrial/detail-tank"
+   ],
+   "w": 1.6
+  },
+  "neon_sign": {
+   "m": [
+    "racing-kit/billboardLower"
+   ],
+   "w": 3
+  },
+  "lollipop": {
+   "m": [
+    "food-kit/lollypop"
+   ],
+   "h": 3
+  },
+  "candy_cane": {
+   "m": [
+    "holiday-kit/candy-cane-red",
+    "holiday-kit/candy-cane-green"
+   ],
+   "h": 2.8
+  },
+  "cupcake": {
+   "m": [
+    "food-kit/cupcake"
+   ],
+   "h": 1.7
+  },
+  "donut": {
+   "m": [
+    "food-kit/donut-sprinkles",
+    "food-kit/donut-chocolate"
+   ],
+   "w": 2
+  },
+  "gumdrop": {
+   "m": [
+    "food-kit/pudding",
+    "food-kit/muffin"
+   ],
+   "h": 1.1
+  },
+  "cookie": {
+   "m": [
+    "food-kit/cookie",
+    "food-kit/cookie-chocolate"
+   ],
+   "w": 1.7
+  },
+  "chimney": {
+   "m": [
+    "city-industrial/chimney-large"
+   ],
+   "h": 7.4
+  },
+  "pipe": {
+   "m": [
+    "city-industrial/chimney-medium",
+    "city-industrial/chimney-small"
+   ],
+   "h": 5
+  },
+  "island": {
+   "parts": [
+    {
+     "m": [
+      "platformer-kit/block-grass-large"
+     ],
+     "w": 6,
+     "anchor": "top"
+    },
+    {
+     "m": [
+      "fantasy-town/tree-high-round"
+     ],
+     "h": 3.2,
+     "x": 1
+    }
+   ]
+  },
+  "kelp": {
+   "m": [
+    "nature-kit/plant_flatTall",
+    "nature-kit/grass_leafsLarge"
+   ],
+   "h": 3.2
+  },
+  "shipwreck": {
+   "m": [
+    "pirate-kit/ship-wreck"
+   ],
+   "l": 6.4
+  },
+  "fish": {
+   "m": [
+    "cube-pets/animal-fish"
+   ],
+   "h": 0.9
+  },
+  "spire": {
+   "m": [
+    "pirate-kit/tower-complete-small"
+   ],
+   "h": 12
+  },
+  "lamp": {
+   "m": [
+    "graveyard-kit/lightpost-single"
+   ],
+   "h": 3.2
+  },
+  "skull": {
+   "m": "graveyard-kit/character-skeleton",
+   "h": 1.8
+  },
+  "ice_crystal": {
+   "m": "platformer-kit/jewel",
+   "h": 1.8,
+   "skins": {
+    "ice": {
+     "tint": "#9FDFFF",
+     "emissive": "#1E4A66"
+    }
+   }
+  },
+  "gear_big": {
+   "m": "platformer-kit/saw",
+   "w": 3.2,
+   "anchor": "center",
+   "y": 2
+  },
+  "bird": {
+   "m": [
+    "cube-pets/animal-parrot"
+   ],
+   "h": 0.9,
+   "anchor": "center"
+  }
+ },
+ "riders": {
+  "_note": "h = body height in metres, ry = extra turn so the face leans toward the direction of travel.",
+  "fox": {
+   "m": "cube-pets/animal-dog",
+   "h": 0.95,
+   "skins": {
+    "snow": {
+     "tint": "#DDEBFF"
+    },
+    "ember": {
+     "tint": "#FF8A5B"
+    }
+   }
+  },
+  "cat": {
+   "m": "cube-pets/animal-cat",
+   "h": 0.95,
+   "skins": {
+    "midnight": {
+     "tint": "#6C6C9A"
+    }
+   }
+  },
+  "bear": {
+   "m": "cube-pets/animal-hog",
+   "h": 0.95,
+   "skins": {
+    "honey": {
+     "tint": "#FFD27A"
+    }
+   }
+  },
+  "panda": {
+   "m": "cube-pets/animal-cow",
+   "h": 0.95
+  },
+  "bunny": {
+   "m": "cube-pets/animal-bunny",
+   "h": 1.15
+  },
+  "robot": {
+   "m": "mini-characters/character-robot",
+   "h": 1
+  },
+  "frog": {
+   "m": "cube-pets/animal-caterpillar",
+   "h": 0.95
+  },
+  "penguin": {
+   "m": "cube-pets/animal-elephant",
+   "h": 0.95
+  },
+  "owl": {
+   "m": "cube-pets/animal-parrot",
+   "h": 0.95
+  },
+  "dino": {
+   "m": "cube-pets/animal-tiger",
+   "h": 0.95
+  },
+  "monkey": {
+   "m": "cube-pets/animal-monkey",
+   "h": 0.95
+  },
+  "duck": {
+   "m": "cube-pets/animal-chick",
+   "h": 0.95
+  }
+ },
+ "vehicles": {
+  "_note": "l = body length along the direction of travel, hide = node-name fragments to hide (the drawn wheel is the only wheel).",
+  "kart": {
+   "m": "car-kit/race",
+   "l": 1.7,
+   "hide": [
+    "wheel"
+   ],
+   "skins": {
+    "sunset": {
+     "tint": "#FFB070"
+    },
+    "mint": {
+     "tint": "#9FF0D0"
+    }
+   }
+  },
+  "buggy": {
+   "m": "car-kit/tractor",
+   "l": 1.6,
+   "hide": [
+    "wheel"
+   ]
+  },
+  "scooter": {
+   "m": "car-kit/hatchback-sports",
+   "l": 1.5,
+   "hide": [
+    "wheel"
+   ]
+  },
+  "teacup": {
+   "m": "food-kit/cup-tea",
+   "l": 1.1
+  },
+  "sled": {
+   "m": "holiday-kit/sled",
+   "l": 1.5
+  },
+  "cart": {
+   "m": "fantasy-town/cart",
+   "l": 1.5,
+   "hide": [
+    "wheel"
+   ]
+  },
+  "boat": {
+   "m": "pirate-kit/boat-row-small",
+   "l": 1.7
+  },
+  "barrel": {
+   "m": "pirate-kit/barrel",
+   "l": 1.1,
+   "turn": 90
+  },
+  "box": {
+   "m": "pirate-kit/crate",
+   "l": 1.0
+  },
+  "rocket": {
+   "m": "car-kit/race-future",
+   "l": 1.7,
+   "hide": [
+    "wheel"
+   ]
+  },
+  "bathtub": {
+   "m": "car-kit/taxi",
+   "l": 1.7,
+   "hide": [
+    "wheel"
+   ]
+  },
+  "shoe": {
+   "m": "car-kit/sedan-sports",
+   "l": 1.7,
+   "hide": [
+    "wheel"
+   ]
+  }
+ },
+ "movers": {
+  "_note": "Kinematic bodies are stretched to their collider box. Models that don't stretch well use the procedural box with the model's colours.",
+  "platform": {
+   "m": "platformer-kit/block-moving"
+  },
+  "piston": {
+   "m": "platformer-kit/platform-fortified"
+  },
+  "gear": {
+   "m": "platformer-kit/block-moving-blue"
+  },
+  "log": {
+   "m": "nature-kit/log_large"
+  },
+  "rock": {
+   "m": "platformer-kit/spike-block"
+  },
+  "pendulum_tip": {
+   "m": "platformer-kit/spike-block",
+   "h": 1.1
+  }
+ },
+ "misc": {
+  "checkpoint": {
+   "m": "platformer-kit/flag",
+   "h": 2.6
+  },
+  "finish_post": {
+   "m": "racing-kit/flagCheckers",
+   "h": 4.2
+  },
+  "grass_tuft": {
+   "m": [
+    "nature-kit/grass",
+    "nature-kit/grass_large",
+    "nature-kit/grass_leafs"
+   ],
+   "h": 0.7
+  },
+  "snow_tuft": {
+   "m": [
+    "holiday-kit/snow-pile"
+   ],
+   "h": 0.7
+  },
+  "sand_rock": {
+   "m": [
+    "pirate-kit/rocks-sand-a",
+    "pirate-kit/rocks-sand-b",
+    "pirate-kit/rocks-sand-c"
+   ],
+   "h": 0.9
+  },
+  "pickup_star": {
+   "m": "platformer-kit/star",
+   "h": 0.9
+  },
+  "pickup_coin": {
+   "m": "platformer-kit/coin-gold",
+   "h": 0.7
+  }
+ },
+ "palettes": {
+  "nature-kit": {
+   "materials": {
+    "leafsGreen": "#5BAA3C",
+    "leafsDark": "#3E8B3A",
+    "grass": "#7BC96F",
+    "dirt": "#8B6B4A",
+    "stone": "#B5BCC4",
+    "stoneDark": "#8E97A1",
+    "wood": "#C8A165",
+    "woodBark": "#7A5230",
+    "woodBarkDark": "#5E3F24",
+    "woodDark": "#6B4A2C",
+    "woodInner": "#E8D3A8",
+    "colorRed": "#E04A4F",
+    "colorRedDark": "#B33A3E",
+    "colorYellow": "#FFB347",
+    "colorPurple": "#9E8AFF"
+   }
+  }
+ }
+}

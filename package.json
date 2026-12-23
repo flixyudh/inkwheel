@@ -1,0 +1,26 @@
+{
+  "name": "inkwheel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** run build && pnpm -r --filter ./services/** --filter ./apps/** run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run typecheck",
+    "dev:client": "pnpm --filter @inkwheel/client dev",
+    "db:migrate": "pnpm --filter @inkwheel/db migrate",
+    "smoke": "node infra/smoke/e2e.mjs"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "^0.18.10",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

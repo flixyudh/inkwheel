@@ -1,0 +1,81 @@
+# Inkwheel's public web server. Every value in {$...} comes from the .env file.
+{
+	email {$CONTACT_EMAIL}
+	servers {
+		# Who may tell us the real player address. Direct to the internet: leave the default. Behind Cloudflare or a
+		# load balancer: set TRUSTED_PROXIES to its address ranges and CLIENT_IP_HEADER=CF-Connecting-IP in .env,
+		# otherwise every player shares one address and the per-address rate limits hit them all together.
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
+		client_ip_headers {$CLIENT_IP_HEADER:X-Forwarded-For}
+	}
+}
+
+{$PUBLIC_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Cross-Origin-Opener-Policy same-origin
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	# API (accounts, shop, social, webhooks).
+	handle /v1/* {
+		reverse_proxy api:{$API_PORT}
+	}
+
+	# Race servers (Colyseus, WebSocket). Players connect to the process that holds their room
+	# (/game/g1/..., /game/g2/..., /game/g3/...); matchmaking calls (/game/iw/...) go to any process, because
+	# the processes share rooms through Valkey. To add a process, add a game4 service and a block here.
+	handle_path /game/g1/* {
+		reverse_proxy game:{$GAME_PORT}
+	}
+	handle_path /game/g2/* {
+		reverse_proxy game2:{$GAME_PORT}
+	}
+	handle_path /game/g3/* {
+		reverse_proxy game3:{$GAME_PORT}
+	}
+	handle_path /game/* {
+		reverse_proxy game:{$GAME_PORT} game2:{$GAME_PORT} game3:{$GAME_PORT} {
+			lb_policy random
+			health_uri /healthz
+			health_interval 5s
+		}
+	}
+
+	# Chat, presence and inbox pushes (WebSocket).
+	handle_path /rt* {
+		reverse_proxy realtime:{$REALTIME_PORT}
+	}
+
+	# Admin panel: only from the addresses in ADMIN_ALLOWED_IPS (Live-ops spec: private network only).
+	# client_ip is the real visitor: behind Nginx Proxy Manager it comes from X-Forwarded-For, as set up by trusted_proxies above.
+	@admin path /admin /admin/*
+	handle @admin {
+		@outsider not client_ip {$ADMIN_ALLOWED_IPS}
+		respond @outsider "Not found" 404
+		reverse_proxy admin:{$ADMIN_PORT}
+	}
+
+	# The game itself: hashed assets cached for a year, the shell and service worker never cached.
+	handle {
+		root * /srv/client
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@shell path / /index.html /sw.js /manifest.webmanifest
+		header @shell Cache-Control "no-cache"
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' wss: https:; frame-src https://*.google.com https://*.doubleclick.net https://*.googlesyndication.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

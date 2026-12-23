@@ -1,0 +1,39 @@
+{
+  "name": "@inkwheel/client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^9.40.0",
+    "@babylonjs/loaders": "^9.40.0",
+    "@colyseus/sdk": "^0.18.10",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@inkwheel/catalog": "workspace:*",
+    "@inkwheel/config": "workspace:*",
+    "@inkwheel/proto": "workspace:*",
+    "@inkwheel/sim": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
+    "i18next": "^27.2.16",
+    "material-symbols": "^0.51.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.4",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^3.2.4"
+  }
+}

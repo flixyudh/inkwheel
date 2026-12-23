@@ -1,0 +1,11 @@
+{
+  "name": "Inkwheel",
+  "short_name": "Inkwheel",
+  "description": "Draw your wheel and race.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7FAF8",
+  "theme_color": "#004F45",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

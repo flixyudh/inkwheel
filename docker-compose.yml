@@ -1,0 +1,172 @@
+# Inkwheel PRODUCTION stack: the whole game on one server. For development use docker-compose.dev.yml.
+#   cp .env.example .env    # then fill it in
+#   docker compose up -d --build
+name: inkwheel
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: infra/Dockerfile
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+  networks: [internal]
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    env_file: .env
+    # Sized for ~1,000 active players: six services each keep a pool of up to 20 connections.
+    command: ["postgres", "-c", "max_connections=250", "-c", "shared_buffers=256MB", "-c", "effective_cache_size=1GB", "-c", "work_mem=8MB", "-c", "random_page_cost=1.1", "-c", "log_min_duration_statement=500", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all"]
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    env_file: .env
+    restart: unless-stopped
+    command: ["sh", "-c", "exec valkey-server --appendonly yes --requirepass \"$${VALKEY_PASSWORD}\""]
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a \"$${VALKEY_PASSWORD}\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  api:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: api }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${API_PORT}/healthz >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    volumes:
+      - exports:/data/exports
+      - ./data/geoip:/data/geoip:ro
+
+  game:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: game }
+    environment:
+      GAME_PUBLIC_ADDRESS: ${PUBLIC_HOST}/game/g1
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 3m
+
+  # A second race process. One process holds about 120 simultaneous rooms (~950 racers) at full load;
+  # rooms are shared through Valkey, so players on either process queue together.
+  game2:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: game }
+    environment:
+      GAME_PUBLIC_ADDRESS: ${PUBLIC_HOST}/game/g2
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 3m
+
+  # A third race process (~950 more racers).
+  game3:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: game }
+    environment:
+      GAME_PUBLIC_ADDRESS: ${PUBLIC_HOST}/game/g3
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 3m
+
+  realtime:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: realtime }
+    depends_on:
+      api:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: worker }
+    volumes:
+      - exports:/data/exports
+      - outbox:/data/outbox
+
+  admin:
+    <<: *app
+    build: { context: ., dockerfile: infra/Dockerfile, target: admin }
+
+  caddy:
+    build: { context: ., dockerfile: infra/Dockerfile, target: caddy }
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      game:
+        condition: service_started
+      game2:
+        condition: service_started
+      game3:
+        condition: service_started
+      realtime:
+        condition: service_started
+      admin:
+        condition: service_started
+    environment:
+      # Nginx Proxy Manager ends HTTPS and forwards plain HTTP to this container, so Caddy must not ask for certificates.
+      # (To face the internet directly instead: remove this line, publish "80:80", "443:443" and "443:443/udp" below.)
+      PUBLIC_HOST: http://${PUBLIC_HOST}
+    expose:
+      - "80"
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+    networks:
+      internal: {}
+      # Nginx Proxy Manager reaches Caddy as http://inkwheel:80 on this shared network.
+      nginx:
+        aliases: [inkwheel]
+
+  backup:
+    build: { context: ., dockerfile: infra/Dockerfile, target: backup }
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backups:/backups
+    networks: [internal]
+
+networks:
+  internal: {}
+  # The network Nginx Proxy Manager is on (create it once with: docker network create nginx).
+  nginx:
+    external: true
+    name: nginx
+
+volumes:
+  pgdata: {}
+  valkeydata: {}
+  exports: {}
+  outbox: {}
+  caddydata: {}
+  caddyconfig: {}

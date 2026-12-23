@@ -1,0 +1,710 @@
+{
+  "bot.rookie": [
+    "Rookie",
+    "Pemula"
+  ],
+  "bot.casual": [
+    "Casual",
+    "Santai"
+  ],
+  "bot.racer": [
+    "Racer",
+    "Pembalap"
+  ],
+  "bot.pro": [
+    "Pro",
+    "Pro"
+  ],
+  "bot.ace": [
+    "Ace",
+    "Jagoan"
+  ],
+  "clan.role.leader": [
+    "Leader",
+    "Ketua"
+  ],
+  "clan.role.officer": [
+    "Officer",
+    "Wakil"
+  ],
+  "clan.role.member": [
+    "Member",
+    "Anggota"
+  ],
+  "common.coins": [
+    "coins",
+    "koin"
+  ],
+  "common.gems": [
+    "gems",
+    "permata"
+  ],
+  "common.tickets": [
+    "Tickets",
+    "Tiket"
+  ],
+  "consentStatus.not_needed": [
+    "Not needed",
+    "Tidak perlu"
+  ],
+  "consentStatus.pending": [
+    "Waiting for a parent",
+    "Menunggu orang tua"
+  ],
+  "consentStatus.granted": [
+    "A parent said yes",
+    "Orang tua setuju"
+  ],
+  "consentStatus.denied": [
+    "A parent said no",
+    "Orang tua menolak"
+  ],
+  "consentStatus.revoked": [
+    "A parent withdrew permission",
+    "Orang tua mencabut izin"
+  ],
+  "consentStatus.lapsed": [
+    "Needs a new yes",
+    "Perlu persetujuan baru"
+  ],
+  "hint.flat": [
+    "Flat ahead: a circle rolls fastest",
+    "Jalan datar: lingkaran paling cepat"
+  ],
+  "hint.hills": [
+    "Hills ahead: a big round wheel",
+    "Bukit di depan: roda bulat besar"
+  ],
+  "hint.stairs": [
+    "Stairs ahead: spikes grip best",
+    "Tangga di depan: duri paling mencengkeram"
+  ],
+  "hint.climb": [
+    "Climb ahead: spikes or a gear",
+    "Tanjakan di depan: duri atau gerigi"
+  ],
+  "hint.water": [
+    "Water ahead: long flat shapes float",
+    "Air di depan: bentuk panjang datar mengapung"
+  ],
+  "hint.gap": [
+    "Gap ahead: a long plank bridges it",
+    "Celah di depan: papan panjang menjembatani"
+  ],
+  "hint.ice": [
+    "Ice ahead: spikes grip",
+    "Es di depan: duri mencengkeram"
+  ],
+  "hint.snow": [
+    "Snow ahead: a bulky shape",
+    "Salju di depan: bentuk gemuk"
+  ],
+  "hint.mud": [
+    "Mud ahead: a big wheel",
+    "Lumpur di depan: roda besar"
+  ],
+  "hint.sand": [
+    "Sand ahead: a wide shape",
+    "Pasir di depan: bentuk lebar"
+  ],
+  "hint.wind": [
+    "Wind ahead: keep low and heavy",
+    "Angin di depan: rendah dan berat"
+  ],
+  "hint.rail": [
+    "Rail ahead: a hook shape grabs it",
+    "Palang di depan: bentuk kait meraihnya"
+  ],
+  "hint.bounce": [
+    "Bounce pads: small ovals",
+    "Bantalan pantul: oval kecil"
+  ],
+  "hint.conveyor": [
+    "Conveyor ahead: grip shapes",
+    "Ban berjalan: bentuk mencengkeram"
+  ],
+  "hint.lift": [
+    "Lift zone ahead",
+    "Zona angkat di depan"
+  ],
+  "hint.lava": [
+    "Lava ahead: don’t fall!",
+    "Lava di depan: jangan jatuh!"
+  ],
+  "hint.platforms": [
+    "Moving platforms: time it",
+    "Platform bergerak: tepat waktu"
+  ],
+  "hint.gears": [
+    "Gears ahead: a gear meshes",
+    "Gerigi di depan: pakai roda gerigi"
+  ],
+  "hint.jump": [
+    "Jump ahead: a round wheel",
+    "Lompatan di depan: roda bulat"
+  ],
+  "home.modeHint.quick": [
+    "8-racer room fills in under 8 s",
+    "Ruang 8 pembalap terisi kurang dari 8 detik"
+  ],
+  "home.modeHint.ranked": [
+    "Win LP and climb the leagues",
+    "Raih LP dan naik liga"
+  ],
+  "home.modeHint.tour": [
+    "60 tracks across 12 worlds",
+    "60 lintasan di 12 dunia"
+  ],
+  "league.bronze": [
+    "Bronze",
+    "Perunggu"
+  ],
+  "league.silver": [
+    "Silver",
+    "Perak"
+  ],
+  "league.gold": [
+    "Gold",
+    "Emas"
+  ],
+  "league.platinum": [
+    "Platinum",
+    "Platinum"
+  ],
+  "league.diamond": [
+    "Diamond",
+    "Berlian"
+  ],
+  "league.master": [
+    "Master",
+    "Master"
+  ],
+  "league.legend": [
+    "Legend",
+    "Legenda"
+  ],
+  "legal.privacy": [
+    "Privacy policy",
+    "Kebijakan privasi"
+  ],
+  "legal.terms": [
+    "Terms of service",
+    "Ketentuan layanan"
+  ],
+  "legal.children": [
+    "Children’s privacy",
+    "Privasi anak"
+  ],
+  "legal.cookies": [
+    "Cookies and storage",
+    "Cookie dan penyimpanan"
+  ],
+  "legal.credits": [
+    "Credits and licences",
+    "Kredit dan lisensi"
+  ],
+  "link.with.google": [
+    "Continue with Google",
+    "Lanjut dengan Google"
+  ],
+  "link.with.apple": [
+    "Continue with Apple",
+    "Lanjut dengan Apple"
+  ],
+  "link.with.discord": [
+    "Continue with Discord",
+    "Lanjut dengan Discord"
+  ],
+  "mode.quick": [
+    "Quick Race",
+    "Balap Cepat"
+  ],
+  "mode.ranked": [
+    "Ranked",
+    "Peringkat"
+  ],
+  "mode.tour": [
+    "World Tour",
+    "Tur Dunia"
+  ],
+  "mode.friends": [
+    "Friends Room",
+    "Ruang Teman"
+  ],
+  "mode.event": [
+    "Event",
+    "Event"
+  ],
+  "perm.online": [
+    "Race online with other players",
+    "Balapan online dengan pemain lain"
+  ],
+  "perm.chatFriends": [
+    "Free-text chat with friends they add",
+    "Obrolan bebas dengan teman yang ditambahkan"
+  ],
+  "perm.quickChat": [
+    "Quick-chat phrases with other players",
+    "Frasa obrolan cepat dengan pemain lain"
+  ],
+  "perm.purchases": [
+    "Get gems with a donation",
+    "Dapatkan permata lewat donasi"
+  ],
+  "perm.push": [
+    "Notifications on this device",
+    "Notifikasi di perangkat ini"
+  ],
+  "perm.email": [
+    "Game emails (receipts and account news)",
+    "Email game (struk dan kabar akun)"
+  ],
+  "presence.offline": [
+    "Offline",
+    "Offline"
+  ],
+  "presence.menu": [
+    "Online",
+    "Online"
+  ],
+  "presence.queue": [
+    "Looking for a race",
+    "Mencari balapan"
+  ],
+  "presence.race": [
+    "Racing",
+    "Sedang balapan"
+  ],
+  "presence.room": [
+    "In a room",
+    "Di dalam ruang"
+  ],
+  "race.preset.circle": [
+    "Circle",
+    "Lingkaran"
+  ],
+  "race.preset.gear": [
+    "Gear",
+    "Gerigi"
+  ],
+  "race.preset.plank": [
+    "Plank",
+    "Papan"
+  ],
+  "rarity.common": [
+    "Common",
+    "Biasa"
+  ],
+  "rarity.rare": [
+    "Rare",
+    "Langka"
+  ],
+  "rarity.epic": [
+    "Epic",
+    "Epik"
+  ],
+  "rarity.legendary": [
+    "Legendary",
+    "Legendaris"
+  ],
+  "rarity.season": [
+    "Season",
+    "Musiman"
+  ],
+  "reason.harassment": [
+    "Bullying or harassment",
+    "Perundungan atau pelecehan"
+  ],
+  "reason.hate": [
+    "Hate",
+    "Ujaran kebencian"
+  ],
+  "reason.sexual": [
+    "Sexual content",
+    "Konten seksual"
+  ],
+  "reason.personal_info": [
+    "Sharing personal info",
+    "Membagikan info pribadi"
+  ],
+  "reason.threats": [
+    "Threats",
+    "Ancaman"
+  ],
+  "reason.child_safety": [
+    "Child safety",
+    "Keselamatan anak"
+  ],
+  "reason.self_harm": [
+    "Self-harm",
+    "Melukai diri"
+  ],
+  "reason.spam": [
+    "Spam or scams",
+    "Spam atau penipuan"
+  ],
+  "reason.cheating": [
+    "Cheating",
+    "Curang"
+  ],
+  "reason.offensive_name": [
+    "Offensive name",
+    "Nama yang menyinggung"
+  ],
+  "reason.other": [
+    "Something else",
+    "Lainnya"
+  ],
+  "reason.leaving": [
+    "Leaving races",
+    "Sering keluar balapan"
+  ],
+  "results.place1": [
+    "1st Place!",
+    "Juara 1!"
+  ],
+  "results.place2": [
+    "2nd Place!",
+    "Juara 2!"
+  ],
+  "results.place3": [
+    "3rd Place!",
+    "Juara 3!"
+  ],
+  "results.place4": [
+    "{{n}}th Place",
+    "Peringkat {{n}}"
+  ],
+  "sanction.warning": [
+    "Warning",
+    "Peringatan"
+  ],
+  "sanction.mute": [
+    "Chat muted",
+    "Obrolan dibisukan"
+  ],
+  "sanction.ranked_ban": [
+    "Ranked paused",
+    "Peringkat dijeda"
+  ],
+  "sanction.name_reset": [
+    "Name reset",
+    "Nama direset"
+  ],
+  "sanction.clan_disband": [
+    "Clan disbanded",
+    "Klan dibubarkan"
+  ],
+  "sanction.temp_ban": [
+    "Account suspended",
+    "Akun ditangguhkan"
+  ],
+  "sanction.perm_ban": [
+    "Account banned",
+    "Akun diblokir"
+  ],
+  "sanction.purchase_block": [
+    "Purchases paused",
+    "Pembelian dijeda"
+  ],
+  "settings.pushKind.friends": [
+    "Friend requests and invites",
+    "Permintaan teman dan undangan"
+  ],
+  "settings.pushKind.clan": [
+    "Clan",
+    "Klan"
+  ],
+  "settings.pushKind.rewards": [
+    "Rewards and gifts",
+    "Hadiah"
+  ],
+  "settings.pushKind.season_end": [
+    "Season ending",
+    "Musim berakhir"
+  ],
+  "settings.pushKind.events": [
+    "Events",
+    "Event"
+  ],
+  "settings.vol.master": [
+    "Master volume",
+    "Volume utama"
+  ],
+  "settings.vol.music": [
+    "Music",
+    "Musik"
+  ],
+  "settings.vol.effects": [
+    "Sound effects",
+    "Efek suara"
+  ],
+  "settings.vol.emoteVoice": [
+    "Emote voices",
+    "Suara emote"
+  ],
+  "settings.auto": [
+    "Auto ({{q}})",
+    "Otomatis ({{q}})"
+  ],
+  "slot.rider": [
+    "Rider",
+    "Pembalap"
+  ],
+  "slot.vehicle": [
+    "Vehicle",
+    "Kendaraan"
+  ],
+  "slot.ink": [
+    "Ink",
+    "Tinta"
+  ],
+  "slot.trail": [
+    "Trail",
+    "Jejak"
+  ],
+  "slot.burst": [
+    "Burst",
+    "Ledakan"
+  ],
+  "slot.emote": [
+    "Emote",
+    "Emote"
+  ],
+  "slot.pose": [
+    "Pose",
+    "Pose"
+  ],
+  "slot.frame": [
+    "Frame",
+    "Bingkai"
+  ],
+  "slot.banner": [
+    "Banner",
+    "Spanduk"
+  ],
+  "source.shop": [
+    "Shop",
+    "Toko"
+  ],
+  "source.chest": [
+    "Chests",
+    "Peti"
+  ],
+  "source.pass": [
+    "Season Pass",
+    "Season Pass"
+  ],
+  "source.league": [
+    "League reward",
+    "Hadiah liga"
+  ],
+  "source.event": [
+    "Event",
+    "Event"
+  ],
+  "source.level": [
+    "Level reward",
+    "Hadiah level"
+  ],
+  "source.tour": [
+    "World Tour",
+    "Tur Dunia"
+  ],
+  "source.featured": [
+    "Featured shop",
+    "Toko unggulan"
+  ],
+  "source.starter": [
+    "Starter",
+    "Awal"
+  ],
+  "support.t.payment": [
+    "Payment or gems",
+    "Pembayaran atau permata"
+  ],
+  "support.t.account": [
+    "My account",
+    "Akun saya"
+  ],
+  "support.t.race": [
+    "A race",
+    "Sebuah balapan"
+  ],
+  "support.t.bug": [
+    "Something is broken",
+    "Ada yang rusak"
+  ],
+  "support.t.safety": [
+    "Someone made me feel unsafe",
+    "Ada yang membuat saya merasa tidak aman"
+  ],
+  "support.t.privacy": [
+    "My data and privacy",
+    "Data dan privasi saya"
+  ],
+  "support.t.other": [
+    "Something else",
+    "Lainnya"
+  ],
+  "support.status.open": [
+    "Open",
+    "Terbuka"
+  ],
+  "support.status.waiting": [
+    "Waiting for you",
+    "Menunggu balasanmu"
+  ],
+  "support.status.answered": [
+    "Answered",
+    "Dijawab"
+  ],
+  "support.status.closed": [
+    "Closed",
+    "Ditutup"
+  ],
+  "surface.road": [
+    "Road",
+    "Jalan"
+  ],
+  "surface.grass": [
+    "Grass",
+    "Rumput"
+  ],
+  "surface.wood": [
+    "Wood",
+    "Kayu"
+  ],
+  "surface.stone": [
+    "Stone",
+    "Batu"
+  ],
+  "surface.metal": [
+    "Metal",
+    "Logam"
+  ],
+  "surface.ice": [
+    "Ice everywhere",
+    "Serba es"
+  ],
+  "surface.snow": [
+    "Snow everywhere",
+    "Serba salju"
+  ],
+  "surface.mud": [
+    "Mud everywhere",
+    "Serba lumpur"
+  ],
+  "surface.sand": [
+    "Sand everywhere",
+    "Serba pasir"
+  ],
+  "surface.bounce": [
+    "Bouncy",
+    "Memantul"
+  ],
+  "surface.conveyor": [
+    "Conveyors",
+    "Ban berjalan"
+  ],
+  "surface.rail": [
+    "Rails",
+    "Palang"
+  ],
+  "surface.glass": [
+    "Glass",
+    "Kaca"
+  ],
+  "surface.cloud": [
+    "Clouds",
+    "Awan"
+  ],
+  "surface.candy": [
+    "Candy",
+    "Permen"
+  ],
+  "surface.caramel": [
+    "Caramel",
+    "Karamel"
+  ],
+  "surface.coral": [
+    "Coral",
+    "Karang"
+  ],
+  "surface.span": [
+    "Light bridges",
+    "Jembatan cahaya"
+  ],
+  "unlock.ranked.title": [
+    "Ranked is open!",
+    "Mode Peringkat terbuka!"
+  ],
+  "unlock.ranked.body": [
+    "Race for LP and climb from Bronze to Legend.",
+    "Balapan untuk LP dan naik dari Perunggu ke Legenda."
+  ],
+  "unlock.clans.title": [
+    "Clans are open!",
+    "Klan terbuka!"
+  ],
+  "unlock.clans.body": [
+    "Join a clan or make one to race for weekly rewards together.",
+    "Gabung atau buat klan untuk mengejar hadiah mingguan bersama."
+  ],
+  "unlock.world.title": [
+    "New world: {{world}}",
+    "Dunia baru: {{world}}"
+  ],
+  "unlock.world.body": [
+    "Five new tracks and a world chest are waiting.",
+    "Lima lintasan baru dan peti dunia menunggumu."
+  ],
+  "settings.q.auto": [
+    "Auto",
+    "Otomatis"
+  ],
+  "settings.q.low": [
+    "Low",
+    "Rendah"
+  ],
+  "settings.q.medium": [
+    "Med",
+    "Sedang"
+  ],
+  "settings.q.high": [
+    "High",
+    "Tinggi"
+  ],
+  "weather.clear": [
+    "Clear",
+    "Cerah"
+  ],
+  "weather.random": [
+    "Random",
+    "Acak"
+  ],
+  "weather.rain": [
+    "Rain",
+    "Hujan"
+  ],
+  "weather.storm": [
+    "Storm",
+    "Badai"
+  ],
+  "weather.snow": [
+    "Snow",
+    "Salju"
+  ],
+  "weather.wind": [
+    "Wind",
+    "Angin"
+  ],
+  "weather.fog": [
+    "Fog",
+    "Kabut"
+  ],
+  "weather.sandstorm": [
+    "Sandstorm",
+    "Badai pasir"
+  ]
+}

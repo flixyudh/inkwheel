@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inkwheel — Room Fill</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8e97cad5b61b39cb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FC5929',
+        'coin-gold': '#F59E0B',
+        'gem-cyan': '#0284C7',
+        'success': '#16A34A',
+        'warning': '#D97706',
+        'ink-stroke': '#181C1B',
+        'light-primary': '#004F45',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00695C',
+        'light-on-primary-container': '#94E5D5',
+        'light-secondary': '#B02E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FC5929',
+        'light-on-secondary-container': '#541100',
+        'light-tertiary': '#703321',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8D4A36',
+        'light-on-tertiary-container': '#FFCABB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF8',
+        'light-on-background': '#181C1B',
+        'light-surface': '#F7FAF8',
+        'light-surface-dim': '#D7DBD8',
+        'light-surface-bright': '#F7FAF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F2',
+        'light-surface-container': '#EBEFEC',
+        'light-surface-container-high': '#E5E9E6',
+        'light-surface-container-highest': '#E0E3E1',
+        'light-on-surface': '#181C1B',
+        'light-surface-variant': '#DAE5E1',
+        'light-on-surface-variant': '#3E4946',
+        'light-outline': '#6E7976',
+        'light-outline-variant': '#BEC9C5',
+        'light-inverse-surface': '#2D3130',
+        'light-inverse-on-surface': '#EEF1EF',
+        'light-inverse-primary': '#84D5C5',
+        'dark-primary': '#84D5C5',
+        'dark-on-primary': '#003730',
+        'dark-primary-container': '#00695C',
+        'dark-on-primary-container': '#94E5D5',
+        'dark-secondary': '#FFB5A0',
+        'dark-on-secondary': '#601500',
+        'dark-secondary-container': '#CA3701',
+        'dark-on-secondary-container': '#FFECE7',
+        'dark-tertiary': '#FFB59F',
+        'dark-on-tertiary': '#561F0F',
+        'dark-tertiary-container': '#8D4A36',
+        'dark-on-tertiary-container': '#FFCABB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101413',
+        'dark-on-background': '#E0E3E1',
+        'dark-surface': '#101413',
+        'dark-surface-dim': '#101413',
+        'dark-surface-bright': '#363A39',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#181C1B',
+        'dark-surface-container': '#1C201F',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#313634',
+        'dark-on-surface': '#E0E3E1',
+        'dark-surface-variant': '#3E4946',
+        'dark-on-surface-variant': '#BEC9C5',
+        'dark-outline': '#889390',
+        'dark-outline-variant': '#3E4946',
+        'dark-inverse-surface': '#E0E3E1',
+        'dark-inverse-on-surface': '#2D3130',
+        'dark-inverse-primary': '#046B5E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Fredoka"', 'sans-serif'],
+        'headline': ['"Fredoka"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col justify-between bg-light-surface bg-cover bg-center px-page-margin py-gutter-md gap-gutter-md" style="background-image: url(&#39;DATA_URI&#39;);" data-stitch-original-style="093a221650083a90===../../images/ui_bg_backdrop.jpg">
+
+    <!-- Lobby Header -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Quick Race · Southeast Asia</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Finding Racers</h1>
+      </div>
+      <div class="px-gutter-md py-gutter-xs rounded-lg bg-light-secondary text-light-on-secondary border-2 border-light-on-surface border-b-4">
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">00:05</span>
+      </div>
+    </header>
+
+    <!-- Track Preview Card -->
+    <section aria-label="Selected track">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-lowest border-2 border-light-on-surface border-b-4 overflow-hidden flex items-center gap-gutter-md p-gutter-sm">
+        <img src="DATA_URI" alt="Harbor Docks track preview" class="w-24 h-16 rounded-md object-cover border border-light-on-surface shrink-0" data-stitch-original-src="7e2d6069412f2a02===../../images/world_harbor_thumb.jpg">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">World 2 · Target 01:18</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Harbor Docks — Crate Hop</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Water channels &amp; cargo ramps</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 8-Slot Grid -->
+    <main class="flex-1 flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Grid Slots</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">6 / 8 Ready</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <!-- Slot 1: Player -->
+        <div class="rounded-lg bg-light-primary text-light-on-primary border-2 border-light-on-surface border-b-4 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Kai_Ink</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface">YOU</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Teal Dash · Sumi Ink</span>
+        </div>
+
+        <!-- Slot 2: Real Player -->
+        <div class="rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface border-b-4 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">MiraDrift</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">LVL 14</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Koi Rider · Neon Ink</span>
+        </div>
+
+        <!-- Slot 3: Real Player -->
+        <div class="rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface border-b-4 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">RafiRoll</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">LVL 9</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Woody Kart · Chalk</span>
+        </div>
+
+        <!-- Slot 4: Bot -->
+        <div class="rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface border-b-4 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">BudiWheel</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline">AI</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Racer Tier · Meadow</span>
+        </div>
+
+        <!-- Slot 5: Bot -->
+        <div class="rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface border-b-4 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">SoraSpoke</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline">AI</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Racer Tier · Harbor</span>
+        </div>
+
+        <!-- Slot 6: Bot -->
+        <div class="rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface border-b-4 p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">TobyGear</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline">AI</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Casual Tier · Classic</span>
+        </div>
+
+        <!-- Slot 7: Filling -->
+        <div class="rounded-lg bg-light-surface-container/90 border-2 border-dashed border-light-outline p-gutter-sm flex items-center justify-center min-h-16">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Bot fills in 5s...</span>
+        </div>
+
+        <!-- Slot 8: Filling -->
+        <div class="rounded-lg bg-light-surface-container/90 border-2 border-dashed border-light-outline p-gutter-sm flex items-center justify-center min-h-16">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Bot fills in 5s...</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Actions -->
+    <footer class="flex items-center gap-gutter-sm">
+      <a href="../home/InkwheelHome.html" class="inline-flex items-center justify-center min-h-12 px-gutter-lg rounded-md bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface border-b-4 font-label">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Leave</span>
+      </a>
+      <a href="../race-hud/InkwheelRaceHud.html" class="flex-1 inline-flex items-center justify-center min-h-12 px-gutter-lg rounded-md bg-light-primary text-light-on-primary border-2 border-light-on-surface border-b-4 font-label">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Preview Race HUD</span>
+      </a>
+    </footer>
+
+  </div>
+
+
+</body></html>

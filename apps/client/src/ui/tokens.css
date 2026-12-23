@@ -1,0 +1,65 @@
+/* Inkwheel design tokens, from the Stitch design (light theme only; the 3D worlds are bright). */
+:root {
+  --c-primary: #004f45;
+  --c-on-primary: #ffffff;
+  --c-primary-container: #00695c;
+  --c-on-primary-container: #94e5d5;
+  --c-secondary: #b02e00;
+  --c-accent: #fc5929;
+  --c-on-accent: #ffffff;
+  --c-tertiary: #703321;
+  --c-coin: #f59e0b;
+  --c-gem: #0284c7;
+  --c-good: #16a34a;
+  --c-warn: #d97706;
+  --c-bad: #ba1a1a;
+  --c-bad-container: #ffdad6;
+  --c-ink: #181c1b;
+  --c-ink-2: #3e4946;
+  --c-outline: #6e7976;
+  --c-outline-2: #bec9c5;
+  --c-bg: #f7faf8;
+  --c-surface: #ffffff;
+  --c-surface-low: #f1f4f2;
+  --c-surface-mid: #ebefec;
+  --c-surface-high: #e5e9e6;
+  --c-surface-top: #e0e3e1;
+  --c-inverse: #2d3130;
+  --c-on-inverse: #eef1ef;
+  --c-common: #9aa0a6;
+  --c-rare: #3b82f6;
+  --c-epic: #a855f7;
+  --c-legendary: #f59e0b;
+  --c-season: #fc5929;
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --touch-min: 48px;
+  --motion-fast: 100ms;
+  --motion-base: 220ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --border: 2px solid var(--c-ink);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}
+.reduce-motion {
+  --motion-fast: 0ms;
+  --motion-base: 0ms;
+}

@@ -1,0 +1,28 @@
+// Babylon.js 9 through deep imports so the build only carries what the game uses.
+export { Engine } from '@babylonjs/core/Engines/engine.js';
+export { Scene } from '@babylonjs/core/scene.js';
+export { Color3, Color4 } from '@babylonjs/core/Maths/math.color.js';
+export { Vector3, Matrix, Quaternion } from '@babylonjs/core/Maths/math.vector.js';
+export { FreeCamera } from '@babylonjs/core/Cameras/freeCamera.js';
+export { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight.js';
+export { DirectionalLight } from '@babylonjs/core/Lights/directionalLight.js';
+export { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
+export { Mesh } from '@babylonjs/core/Meshes/mesh.js';
+export { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
+export { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
+export { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder.js';
+export { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder.js';
+export { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder.js';
+export { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder.js';
+export { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder.js';
+export { CreateDisc } from '@babylonjs/core/Meshes/Builders/discBuilder.js';
+export { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder.js';
+export { CreatePolyhedron } from '@babylonjs/core/Meshes/Builders/polyhedronBuilder.js';
+export { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator.js';
+export { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
+export { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader.js';
+export { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js';
+import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js';
+import '@babylonjs/core/Meshes/instancedMesh.js';
+export type { AssetContainer } from '@babylonjs/core/assetContainer.js';
+export type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh.js';

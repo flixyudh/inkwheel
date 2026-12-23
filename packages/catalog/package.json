@@ -1,0 +1,15 @@
+{
+  "name": "@inkwheel/catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": { ".": "./src/index.ts", "./tracks-node": "./src/tracks-node.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "gen:tracks": "tsx scripts/gen-tracks.ts",
+    "gen:items": "tsx scripts/gen-items.ts"
+  },
+  "dependencies": { "@inkwheel/sim": "workspace:*" }
+}
