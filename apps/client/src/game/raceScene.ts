@@ -27,7 +27,7 @@ export class RaceScene {
   static async create(track: Track, view: RoomStateView, engine: RaceEngine, mySeat: number | null): Promise<RaceScene> {
     const scene = new Scene(world.engine!);
     const k = loadoutKeys(view.seats.map((s) => s.loadout ?? {}));
-    const load = loadModels(scene, filesFor({ props: new Set([...track.decorations.map((d) => d.model), ...(WORLDS.find((w) => w.id === track.worldId)?.props ?? [])]), riders: k.riders, vehicles: k.vehicles, movers: true, misc: true }));
+    const load = loadModels(scene, filesFor({ props: new Set([...track.decorations.map((d) => d.model), ...(WORLDS.find((w) => w.id === track.worldId)?.props ?? []), 'grass_tuft', 'stump', 'rock_small']), riders: k.riders, vehicles: k.vehicles, movers: true, misc: true }));
     await Promise.race([load, new Promise((r) => setTimeout(r, 6000))]);
     return new RaceScene(track, view, engine, mySeat, scene);
   }

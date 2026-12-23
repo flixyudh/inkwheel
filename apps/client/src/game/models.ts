@@ -1,5 +1,6 @@
 import { CAPSULE_RADIUS, GRID } from '@inkwheel/sim/light';
 import { MANIFEST, place } from './modelLib.js';
+import { TREE_KINDS, treeNode } from './trees.js';
 import { Color3, CreateBox, CreateCylinder, CreatePolyhedron, CreateSphere, CreateTorus, CreateTube, Mesh, Scene, StandardMaterial, TransformNode, Vector3 } from './bjs.js';
 
 /*
@@ -80,6 +81,8 @@ const PROPS: Record<string, (p: P) => void> = {
       l.rotation.set(0, (i / 5) * 6.28, -0.35);
     }
   },
+  grass_tuft: (p) => (cyl(p, 0, 0.35, 0.7, '#6DB33F', 0, 0.35, 0, 5)),
+  stump: (p) => cyl(p, 0.4, 0.5, 0.7, '#7A5230', 0, 0.35),
   bush: (p) => (ball(p, 1.4, '#66BB6A', 0, 0.5), ball(p, 1, '#4CAF50', 0.6, 0.4)),
   fern: (p) => (cyl(p, 0, 1.4, 1, '#2E7D32', 0, 0.5, 0, 5)),
   flower: (p) => (cyl(p, 0.06, 0.06, 0.6, '#388E3C', 0, 0.3), ball(p, 0.4, '#FF6FB5', 0, 0.7)),
@@ -187,10 +190,12 @@ const PROPS: Record<string, (p: P) => void> = {
 
 /** Builds one decoration at its place (shared materials keep draw calls low; meshes are frozen). */
 export function buildProp(scene: Scene, key: string, x: number, y: number, z: number, scale: number, rotY: number): TransformNode {
-  const spec = MANIFEST.props[key];
-  const placed = spec ? place(scene, spec, x * 7.31 + z * 3.17 + y) : null;
-  const root = placed?.node ?? new TransformNode(key, scene);
-  if (!placed) (PROPS[key] ?? PROPS.rock_small!)({ scene, parent: root });
+  const seed = x * 7.31 + z * 3.17 + y;
+  const tree = TREE_KINDS.has(key) ? treeNode(scene, key, seed) : null;
+  const spec = tree ? undefined : MANIFEST.props[key];
+  const placed = spec ? place(scene, spec, seed) : null;
+  const root = tree ?? placed?.node ?? new TransformNode(key, scene);
+  if (!tree && !placed) (PROPS[key] ?? PROPS.rock_small!)({ scene, parent: root });
   root.position.set(x, y, z);
   root.scaling.setAll(scale);
   root.rotation.y = rotY;

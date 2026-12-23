@@ -25070,3 +25070,11 @@ Greg Zaal and the Poly Haven community (https://polyhaven.com/hdris): Kloofendal
 43d Clear, Kloppenheim 06, Qwantani Sunset, Belfast Sunset, Syferfontein 18d Clear, Overcast Soil and
 Industrial Sunset 02, all "puresky" variants. They were tone-mapped, tinted per world and compressed to JPEG.
 No attribution is required by the CC0 licence; it is given here as thanks.
+
+## Ground textures and scanned models
+
+`apps/client/public/tex/` holds luminance detail maps derived from CC0 textures by the Poly Haven community
+(leafy_grass, asphalt_02, aerial_rocks_02, blue_metal_plate, brown_mud, coast_sand_01, brown_planks_03, snow_02,
+rock_face). `apps/client/public/models/realistic/` holds CC0 scanned models from Poly Haven (stone_01, rock_07,
+rock_moss_set_01, namaqualand_boulder_03, shrub_02, fern_02, tree_stump_01), reduced in
+polygons and texture size. Trees and grass are generated in code. https://polyhaven.com

@@ -1,5 +1,5 @@
 import bundled from './modelManifest.json';
-import { Color3, LoadAssetContainerAsync, Mesh, StandardMaterial, Texture, TransformNode, Vector3, type AbstractMesh, type AssetContainer, type Scene } from './bjs.js';
+import { Color3, LoadAssetContainerAsync, Material, Mesh, StandardMaterial, Texture, TransformNode, Vector3, type AbstractMesh, type AssetContainer, type Scene } from './bjs.js';
 
 /*
  * CC0 glTF models (docs/assets/ASSETS.md). Each model is loaded once per scene, its unlit/PBR materials are
@@ -130,18 +130,27 @@ function convertMaterials(container: AssetContainer, scene: Scene, pack: string)
       const tex = (old.albedoTexture ?? old.diffuseTexture) as Texture | null | undefined;
       const col = (old.albedoColor ?? old.diffuseColor) as Color3 | undefined;
       if (tex) {
-        tex.updateSamplingMode(Texture.NEAREST_NEAREST_MIPLINEAR);
+        // The photo-scanned models want smooth filtering; the toy kits want crisp texels.
+        tex.updateSamplingMode(pack === 'realistic' ? Texture.TRILINEAR_SAMPLINGMODE : Texture.NEAREST_NEAREST_MIPLINEAR);
         std.diffuseTexture = tex;
         std.diffuseColor = Color3.White();
         std.emissiveColor = new Color3(0.12, 0.12, 0.12);
-        if (tex.hasAlpha) std.useAlphaFromDiffuseTexture = true;
+        if (tex.hasAlpha) {
+          std.useAlphaFromDiffuseTexture = true;
+          if (pack === 'realistic') {
+            // Leaf cards: a hard cut-out sorts correctly and is cheap.
+            std.transparencyMode = Material.MATERIAL_ALPHATEST;
+            std.alphaCutOff = 0.45;
+            std.backFaceCulling = false;
+          }
+        }
       } else {
         const c = palette[name] ? hex(palette[name]!) : (col ?? new Color3(0.6, 0.6, 0.6));
         std.diffuseColor = c;
         std.emissiveColor = c.scale(0.12);
       }
       std.specularColor = new Color3(0.04, 0.04, 0.04);
-      std.backFaceCulling = (old.backFaceCulling as boolean | undefined) ?? true;
+      std.backFaceCulling = pack === 'realistic' && tex?.hasAlpha ? false : ((old.backFaceCulling as boolean | undefined) ?? true);
       const alpha = old.alpha as number | undefined;
       if (alpha !== undefined && alpha < 1) std.alpha = alpha;
       map.set(old, std);

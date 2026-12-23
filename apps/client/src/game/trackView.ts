@@ -1,7 +1,7 @@
 import { LOOKS, addSky, type Look } from './atmosphere.js';
 import { WORLDS } from '@inkwheel/catalog';
 import { moverPose, type Mover, type Piece, type Surface, type Track } from '@inkwheel/sim/light';
-import { Color3, Color4, CreateBox, CreateCylinder, CreatePlane, CreateSphere, DirectionalLight, DynamicTexture, HemisphericLight, Mesh, Scene, ShadowGenerator, StandardMaterial, TransformNode, Vector3, VertexData } from './bjs.js';
+import { Color3, Color4, CreateBox, CreateCylinder, CreateDisc, CreatePlane, CreateSphere, DirectionalLight, DynamicTexture, Texture, HemisphericLight, Mesh, Scene, ShadowGenerator, StandardMaterial, TransformNode, Vector3, VertexData } from './bjs.js';
 import { MANIFEST, place } from './modelLib.js';
 import { buildProp, mat } from './models.js';
 
@@ -123,6 +123,44 @@ export interface TrackViewOpts {
   night?: boolean;
 }
 
+
+/** Photo detail (luminance only, so the surface colour that signals grip stays readable) per surface. */
+const DETAIL: Partial<Record<Surface, string>> = { grass: 'grass', road: 'road', stone: 'stone', coral: 'stone', metal: 'metal', conveyor: 'metal', rail: 'metal', mud: 'mud', caramel: 'mud', sand: 'sand', wood: 'wood', snow: 'snow' };
+const detailTex = new WeakMap<Scene, Map<string, Texture>>();
+function detailFor(scene: Scene, name: string): Texture {
+  let m = detailTex.get(scene);
+  if (!m) detailTex.set(scene, (m = new Map()));
+  let t = m.get(name);
+  if (!t) {
+    t = new Texture(`/tex/${name}.jpg`, scene, false, true, Texture.TRILINEAR_SAMPLINGMODE);
+    t.anisotropicFilteringLevel = 4;
+    t.level = 1.55;
+    m.set(name, t);
+  }
+  return t;
+}
+
+/** A soft dark blob under trees and rocks so they sit on the ground instead of floating. */
+const blobTex = new WeakMap<Scene, DynamicTexture>();
+function blobFor(scene: Scene): DynamicTexture {
+  let t = blobTex.get(scene);
+  if (!t) {
+    t = new DynamicTexture('blob', 64, scene, true);
+    const c = t.getContext() as CanvasRenderingContext2D;
+    const g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.6, 'rgba(0,0,0,0.25)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    t.hasAlpha = true;
+    t.update();
+    blobTex.set(scene, t);
+  }
+  return t;
+}
+const GROUNDED = new Set(['tree_round', 'tree_pine', 'tree_snow', 'jungle_tree', 'dead_tree', 'palm', 'bush', 'rock_small', 'rock_big', 'rock_moss', 'rock_snow', 'rock_lava', 'cactus', 'stump', 'barn', 'windmill', 'tent']);
+
 export class TrackView {
   readonly root: TransformNode;
   readonly shadow: ShadowGenerator | null = null;
@@ -164,7 +202,14 @@ export class TrackView {
     for (const m of track.movers) this.movers.push({ m, mesh: this.buildMover(m, palette) });
     for (const c of track.checkpoints) this.buildCheckpoint(c.x, c.sy);
     this.buildFinish(track.finishX);
-    for (const d of track.decorations) buildProp(scene, d.model, d.x, d.y, d.z, d.scale, d.rotY).parent = this.root;
+    for (const d of track.decorations) {
+      // Anything big placed between the camera and the lane would hide the racers; keep it behind the track instead.
+      const bigOne = ['tree_round', 'tree_pine', 'tree_snow', 'jungle_tree', 'palm', 'barn', 'windmill', 'rock_big', 'mesa', 'dead_tree'].includes(d.model);
+      const z = bigOne && d.z < Z_FRONT + 0.5 ? Z_BACK + 2 + Math.abs(d.z) * 0.4 : d.z;
+      buildProp(scene, d.model, d.x, d.y, z, d.scale, d.rotY).parent = this.root;
+      this.contactShadow(d.model, d.x, d.y, z, d.scale);
+    }
+    this.buildGroundCover();
     this.buildDressing(world.props);
   }
 
@@ -172,25 +217,99 @@ export class TrackView {
   private buildDressing(keys: string[]): void {
     if (!keys.length) return;
     const span = this.track.finishX - this.track.start.x;
-    const step = 14;
+    const step = 9;
     let seed = this.track.worldId * 7919 + 17;
     const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
     for (let x = this.track.start.x - 10; x < this.track.finishX + 20; x += step * (0.7 + rnd() * 0.8)) {
       const key = keys[Math.floor(rnd() * keys.length)]!;
       const z = Z_BACK + 6 + rnd() * 16;
       const y = this.groundAt(Math.max(this.track.start.x, Math.min(this.track.finishX, x))) - 0.2;
-      const n = buildProp(this.scene, key, x, y, z, 0.5 + rnd() * 0.4, rnd() * 6.28);
+      const sc = 0.55 + rnd() * 0.55;
+      const n = buildProp(this.scene, key, x, y, z, sc, rnd() * 6.28);
       n.parent = this.root;
+      this.contactShadow(key, x, y, z, sc);
     }
     // Near scenery hugging the track edge: rocks, bushes and props a few metres behind the lanes.
-    for (let x = this.track.start.x - 5; x < this.track.finishX + 10; x += 5 + rnd() * 7) {
+    for (let x = this.track.start.x - 5; x < this.track.finishX + 10; x += 3.5 + rnd() * 5.5) {
       const key = keys[Math.floor(rnd() * keys.length)]!;
       const z = Z_BACK + 1.4 + rnd() * 3.2;
       const gx = Math.max(this.track.start.x, Math.min(this.track.finishX, x));
-      const n = buildProp(this.scene, key, x, this.groundAt(gx) - 0.1, z, 0.35 + rnd() * 0.35, rnd() * 6.28);
+      const sc = 0.35 + rnd() * 0.45;
+      const gy = this.groundAt(gx) - 0.1;
+      const n = buildProp(this.scene, key, x, gy, z, sc, rnd() * 6.28);
       n.parent = this.root;
+      this.contactShadow(key, x, gy, z, sc);
     }
     void span;
+  }
+
+
+  /** A soft blob on the ground under a prop; sized from its scale. */
+  private contactShadow(key: string, x: number, y: number, z: number, scale: number): void {
+    if (!GROUNDED.has(key)) return;
+    const d = CreateDisc('contact', { radius: 1, tessellation: 16 }, this.scene);
+    d.rotation.x = Math.PI / 2;
+    const big = ['tree_round', 'tree_pine', 'tree_snow', 'jungle_tree', 'palm', 'barn', 'windmill', 'rock_big'].includes(key);
+    const r = (big ? 2.2 : 1) * scale * 1.5;
+    d.scaling.set(r, r, 1);
+    d.position.set(x, y + 0.05, z);
+    let m = this.scene.getMaterialByName('contactm') as StandardMaterial | null;
+    if (!m) {
+      m = new StandardMaterial('contactm', this.scene);
+      m.disableLighting = true;
+      m.emissiveColor = Color3.Black();
+      m.diffuseColor = Color3.Black();
+      m.opacityTexture = blobFor(this.scene);
+      m.zOffset = -2;
+      m.backFaceCulling = false;
+      m.fogEnabled = true;
+    }
+    d.material = m;
+    d.parent = this.root;
+    d.isPickable = false;
+    d.freezeWorldMatrix();
+  }
+
+  private surfaceAt(x: number): string | null {
+    let best = -Infinity;
+    let surf: string | null = null;
+    for (const p of this.track.pieces) {
+      for (let i = 0; i + 3 < p.pts.length; i += 2) {
+        const x0 = p.pts[i]!;
+        const x1 = p.pts[i + 2]!;
+        if (x1 !== x0 && x >= Math.min(x0, x1) && x <= Math.max(x0, x1)) {
+          const y = p.pts[i + 1]! + ((x - x0) / (x1 - x0)) * (p.pts[i + 3]! - p.pts[i + 1]!);
+          if (y > best) {
+            best = y;
+            surf = p.surface;
+          }
+        }
+      }
+    }
+    return surf;
+  }
+
+  /** Grass tufts, flowers and pebbles along the edges of the lane so the ground has texture, not just colour. */
+  private buildGroundCover(): void {
+    let seed = this.track.worldId * 4099 + 29;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    for (let x = this.track.start.x - 4; x < this.track.finishX + 8; x += 2.6 + rnd() * 3.6) {
+      const cx = Math.max(this.track.start.x, Math.min(this.track.finishX, x));
+      const surf = this.surfaceAt(cx);
+      const y = this.groundAt(cx);
+      const sc = 0.6 + rnd() * 0.8;
+      if (surf === 'grass') {
+        const key = rnd() < 0.78 ? 'grass_tuft' : rnd() < 0.5 ? 'flower' : 'bush';
+        const n = buildProp(this.scene, key, x, y - 0.05, Z_BACK - 0.5 - rnd() * 0.9, key === 'bush' ? sc * 0.45 : sc, rnd() * 6.28);
+        n.parent = this.root;
+        if (rnd() < 0.4) buildProp(this.scene, 'grass_tuft', x + 0.7, y - 0.05, Z_FRONT + 0.1, sc * 0.55, rnd() * 6.28).parent = this.root;
+      } else if (surf === 'sand' || surf === 'mud' || surf === 'stone' || surf === 'road' || surf === 'snow') {
+        const sc2 = 0.25 + rnd() * 0.35;
+        const n = buildProp(this.scene, 'rock_small', x, y - 0.08, Z_BACK - 0.4 - rnd() * 1.1, sc2, rnd() * 6.28);
+        n.parent = this.root;
+        this.contactShadow('rock_small', x, y, Z_BACK - 0.6, sc2);
+      }
+    }
   }
 
   private buildBackdrop(look: Look, ground: string): void {
@@ -309,11 +428,13 @@ export class TrackView {
     const positions: number[] = [];
     const indices: number[] = [];
     const colors: number[] = [];
+    const uvs: number[] = [];
     const top = Color3.FromHexString(color);
     const side = isPlatform ? top.scale(0.75) : Color3.Lerp(Color3.FromHexString(ground), new Color3(0.5, 0.36, 0.22), 0.55).scale(1.25);
-    const push = (x: number, y: number, z: number, c: Color3) => {
+    const push = (x: number, y: number, z: number, c: Color3, onTop = false) => {
       positions.push(x, y, z);
       colors.push(c.r, c.g, c.b, 1);
+      uvs.push(x * 0.2, (onTop ? z : y) * 0.2);
       return positions.length / 3 - 1;
     };
     for (let i = 0; i + 3 < pts.length; i += 2) {
@@ -322,11 +443,11 @@ export class TrackView {
       const x1 = pts[i + 2]!;
       const y1 = pts[i + 3]!;
       // Top
-      const a = push(x0, y0, Z_FRONT, top);
-      const b = push(x1, y1, Z_FRONT, top);
+      const a = push(x0, y0, Z_FRONT, top, true);
+      const b = push(x1, y1, Z_FRONT, top, true);
       const farC = top.scale(0.82);
-      const c = push(x1, y1, Z_BACK, farC);
-      const d = push(x0, y0, Z_BACK, farC);
+      const c = push(x1, y1, Z_BACK, farC, true);
+      const d = push(x0, y0, Z_BACK, farC, true);
       indices.push(a, c, b, a, d, c);
       // Front face: a lighter lip along the top edge, then a body that darkens with depth.
       const lip = isPlatform ? Math.min(0.4, thick * 0.5) : 0.9;
@@ -342,10 +463,10 @@ export class TrackView {
       const h = push(x0, y0 - thick, Z_FRONT, isPlatform ? side : side.scale(0.55));
       indices.push(e, f, g, e, g, h);
       if (isPlatform) {
-        const j = push(x0, y0 - thick, Z_FRONT, side);
-        const k = push(x1, y1 - thick, Z_FRONT, side);
-        const l = push(x1, y1 - thick, Z_BACK, side);
-        const n = push(x0, y0 - thick, Z_BACK, side);
+        const j = push(x0, y0 - thick, Z_FRONT, side, true);
+        const k = push(x1, y1 - thick, Z_FRONT, side, true);
+        const l = push(x1, y1 - thick, Z_BACK, side, true);
+        const n = push(x0, y0 - thick, Z_BACK, side, true);
         indices.push(j, k, l, j, l, n);
       }
     }
@@ -354,6 +475,7 @@ export class TrackView {
     vd.positions = positions;
     vd.indices = indices;
     vd.colors = colors;
+    vd.uvs = uvs;
     const normals: number[] = [];
     VertexData.ComputeNormals(positions, indices, normals);
     vd.normals = normals;
@@ -362,6 +484,8 @@ export class TrackView {
     m.diffuseColor = Color3.White();
     m.specularColor = new Color3(0.03, 0.03, 0.03);
     m.backFaceCulling = false;
+    const detail = DETAIL[piece.surface];
+    if (detail) m.diffuseTexture = detailFor(this.scene, detail);
     if (piece.surface === 'ice' || piece.surface === 'glass') m.specularColor = new Color3(0.5, 0.5, 0.5);
     mesh.material = m;
     mesh.hasVertexAlpha = false;

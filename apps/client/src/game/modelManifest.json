@@ -2,35 +2,19 @@
  "_note": "Maps game keys to CC0 glTF models (see docs/assets/ASSETS.md). m = '<pack>/<file>' (a list picks one per placement), h = target height in metres, w / l = target width or length (the larger of x and z), anchor = bottom (default), center or top. Keys with no entry keep their procedural model in models.ts. palettes recolour a whole pack by material name.",
  "props": {
   "tree_round": {
-   "m": [
-    "fantasy-town/tree-high-round",
-    "nature-kit/tree_oak",
-    "nature-kit/tree_default"
-   ],
+   "m": [],
    "h": 4.4
   },
   "tree_pine": {
-   "m": [
-    "fantasy-town/tree",
-    "fantasy-town/tree-high",
-    "fantasy-town/tree-crooked",
-    "fantasy-town/tree-high-crooked"
-   ],
+   "m": [],
    "h": 5.2
   },
   "tree_snow": {
-   "m": [
-    "platformer-kit/tree-pine-snow",
-    "holiday-kit/tree-snow-a",
-    "holiday-kit/tree-snow-b"
-   ],
+   "m": [],
    "h": 5
   },
   "jungle_tree": {
-   "m": [
-    "nature-kit/tree_fat",
-    "nature-kit/tree_detailed"
-   ],
+   "m": [],
    "h": 5.6
   },
   "dead_tree": {
@@ -51,16 +35,13 @@
   },
   "bush": {
    "m": [
-    "nature-kit/plant_bush",
-    "nature-kit/plant_bushLarge",
-    "nature-kit/plant_bushDetailed"
+    "realistic/shrub_02"
    ],
    "h": 1.3
   },
   "fern": {
    "m": [
-    "nature-kit/plant_flatTall",
-    "nature-kit/grass_leafsLarge"
+    "realistic/fern_02"
    ],
    "h": 1.3
   },
@@ -82,24 +63,20 @@
   },
   "rock_small": {
    "m": [
-    "fantasy-town/rock-small",
-    "nature-kit/rock_smallA",
-    "nature-kit/rock_smallC"
+    "realistic/stone_01",
+    "realistic/rock_07"
    ],
    "h": 0.8
   },
   "rock_big": {
    "m": [
-    "fantasy-town/rock-large",
-    "fantasy-town/rock-wide"
+    "realistic/namaqualand_boulder_03"
    ],
    "h": 2.4
   },
   "rock_moss": {
    "m": [
-    "nature-kit/rock_tallB",
-    "nature-kit/rock_tallD",
-    "nature-kit/rock_tallH"
+    "realistic/rock_moss_set_01"
    ],
    "h": 2.2
   },
@@ -412,6 +389,16 @@
    ],
    "h": 0.9,
    "anchor": "center"
+  },
+  "grass_tuft": {
+   "m": [],
+   "h": 0.9
+  },
+  "stump": {
+   "m": [
+    "realistic/tree_stump_01"
+   ],
+   "h": 0.9
   }
  },
  "riders": {
