@@ -1,6 +1,7 @@
 import type { Loadout } from '@inkwheel/proto';
 import { ITEMS_BY_ID } from '@inkwheel/catalog';
 import { Color3, Color4, CreateBox, CreateCylinder, CreateDisc, CreateSphere, FreeCamera, HemisphericLight, DirectionalLight, Mesh, Scene, StandardMaterial, TransformNode, Vector3 } from './bjs.js';
+import { LOOKS, addSky } from './atmosphere.js';
 import { sfx } from '../audio/sound.js';
 import { useDevice } from '../stores/session.js';
 import { world } from './engine.js';
@@ -43,7 +44,7 @@ export class MenuScene {
 
   constructor() {
     this.scene = new Scene(world.engine!);
-    this.scene.clearColor = Color4.FromHexString('#8FD8FFFF');
+    this.scene.clearColor = Color4.FromHexString('#CFE3F2FF');
     const hemi = new HemisphericLight('h', new Vector3(0.2, 1, -0.5), this.scene);
     hemi.intensity = 0.9;
     hemi.groundColor = new Color3(0.6, 0.7, 0.65);
@@ -85,22 +86,13 @@ export class MenuScene {
       m.position.set(x, -0.3, z);
       m.material = mat(this.scene, color);
     };
-    hill(-7, 14, 14, 4, '#8BE05A');
-    hill(6, 18, 18, 6, '#4FCB7A');
-    hill(-14, 24, 20, 8, '#2FB59A');
-    hill(14, 28, 22, 9, '#2A9DB5');
-    hill(0, 34, 30, 12, '#3F7FD0');
-    for (let i = 0; i < 6; i++) {
-      const n = new TransformNode('cloud', this.scene);
-      for (let k = 0; k < 4; k++) {
-        const b = CreateSphere('cb', { diameter: 1.6 + Math.random() * 1.2, segments: 6 }, this.scene);
-        b.parent = n;
-        b.position.set(k * 1.1 - 1.6, Math.random() * 0.4, Math.random() * 0.4);
-        b.material = mat(this.scene, '#FFFFFF', { emissive: true });
-      }
-      n.position.set(-18 + i * 7, 5 + (i % 3) * 1.2, 12 + (i % 2) * 5);
-      this.clouds.push({ n, speed: 0.15 + (i % 3) * 0.08 });
-    }
+    hill(-7, 14, 14, 2.2, '#7DC454');
+    hill(6, 18, 18, 3, '#5DAF6A');
+    hill(-14, 24, 20, 4, '#4E9E86');
+    hill(14, 28, 22, 4.5, '#4F93A6');
+    hill(0, 34, 30, 5.5, '#5E86B4');
+    hill(-30, 46, 44, 8, '#6F93B8');
+    hill(30, 52, 50, 9, '#7B9CC0');
     const quality = useDevice.getState().particles;
     for (let i = 0; i < (quality ? 16 : 0); i++) {
       const m = CreateSphere('mote', { diameter: 0.07, segments: 3 }, this.scene);
@@ -110,41 +102,12 @@ export class MenuScene {
     }
   }
 
-  /** A bright sky dome (blue overhead, warm peach at the horizon), and a glowing sun. */
+  /** A photographic sky with haze that softens the hills into the distance. */
   private buildSky(): void {
-    const dome = CreateSphere('sky', { diameter: 140, segments: 16, sideOrientation: Mesh.BACKSIDE }, this.scene);
-    const pos = dome.getVerticesData('position')!;
-    const col: number[] = [];
-    const top = Color3.FromHexString('#2EA8F5');
-    const mid = Color3.FromHexString('#8FD8FF');
-    const low = Color3.FromHexString('#FFE3A3');
-    const base = Color3.FromHexString('#FFC9DD');
-    for (let i = 0; i < pos.length; i += 3) {
-      const t = Math.max(0, Math.min(1, pos[i + 1]! / 70));
-      const c = t > 0.35 ? Color3.Lerp(mid, top, (t - 0.35) / 0.65) : t > 0.08 ? Color3.Lerp(low, mid, (t - 0.08) / 0.27) : Color3.Lerp(base, low, Math.max(0, t) / 0.08);
-      col.push(c.r, c.g, c.b, 1);
-    }
-    dome.setVerticesData('color', col);
-    const dm = new StandardMaterial('skym', this.scene);
-    dm.disableLighting = true;
-    dm.emissiveColor = Color3.White();
-    dm.diffuseColor = Color3.Black();
-    dm.backFaceCulling = false;
-    dome.material = dm;
-    dome.position.y = -8;
-    dome.isPickable = false;
-    // Sun with two soft halos that breathe.
-    const sunN = new TransformNode('sun', this.scene);
-    sunN.position.set(13, 8.5, 46);
-    this.wide.push(sunN);
-    const disc = (d: number, hex: string, a: number) => {
-      const m = CreateDisc('sunpart', { radius: d, tessellation: 32 }, this.scene);
-      m.material = mat(this.scene, hex, { emissive: true, alpha: a });
-      m.parent = sunN;
-      return m;
-    };
-    this.halo.push(disc(7, '#FFF3B0', 0.22), disc(5, '#FFF3B0', 0.35));
-    disc(3.2, '#FFE45C', 1);
+    const look = LOOKS.home!;
+    addSky(this.scene, look, 'home');
+    this.scene.fogDensity = 0.012;
+    this.scene.clearColor = Color4.FromHexString(`${look.haze}FF`);
   }
 
   /** Balloons drifting up, confetti and stars falling, and a bright grass floor with a winding path. */
@@ -153,7 +116,7 @@ export class MenuScene {
     const floor = CreateDisc('floor', { radius: 60, tessellation: 40 }, this.scene);
     floor.rotation.x = Math.PI / 2;
     floor.position.y = -0.3;
-    floor.material = mat(this.scene, '#7FE04F');
+    floor.material = mat(this.scene, '#78C04A');
     const pathMat = mat(this.scene, '#FFE08A');
     for (let i = 0; i < 9; i++) {
       const p = CreateBox('path', { width: 1.5, height: 0.04, depth: 1.5 }, this.scene);

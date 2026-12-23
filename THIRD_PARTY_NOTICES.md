@@ -25062,3 +25062,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+
+## Sky panoramas
+
+The photographic skies in `apps/client/public/sky/` are derived from CC0 (public domain) HDRI panoramas by
+Greg Zaal and the Poly Haven community (https://polyhaven.com/hdris): Kloofendal 48d Partly Cloudy, Kloofendal
+43d Clear, Kloppenheim 06, Qwantani Sunset, Belfast Sunset, Syferfontein 18d Clear, Overcast Soil and
+Industrial Sunset 02, all "puresky" variants. They were tone-mapped, tinted per world and compressed to JPEG.
+No attribution is required by the CC0 licence; it is given here as thanks.

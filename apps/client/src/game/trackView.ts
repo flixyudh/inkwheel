@@ -1,3 +1,4 @@
+import { LOOKS, addSky, type Look } from './atmosphere.js';
 import { WORLDS } from '@inkwheel/catalog';
 import { moverPose, type Mover, type Piece, type Surface, type Track } from '@inkwheel/sim/light';
 import { Color3, Color4, CreateBox, CreateCylinder, CreatePlane, CreateSphere, DirectionalLight, DynamicTexture, HemisphericLight, Mesh, Scene, ShadowGenerator, StandardMaterial, TransformNode, Vector3, VertexData } from './bjs.js';
@@ -136,21 +137,24 @@ export class TrackView {
     const world = WORLDS.find((w) => w.id === track.worldId) ?? WORLDS[0]!;
     this.root = new TransformNode('track', scene);
     const sky: [string, string] = opts.night ? ['#0B1026', '#2B3A67'] : world.sky;
-    scene.clearColor = Color4.FromHexString(`${sky[0]}FF`);
+    const base = LOOKS[world.key] ?? LOOKS.meadow!;
+    const look: Look = opts.night ? { ...base, haze: '#0B1026', ridges: ['#0C1230', '#131B42', '#1D2858'], night: true, sun: '#8FA8FF' } : base;
+    scene.clearColor = Color4.FromHexString(`${look.haze}FF`);
+    addSky(scene, look, world.key, opts.night ? 0.25 : 1);
     scene.ambientColor = Color3.FromHexString(sky[1]);
     const hemi = new HemisphericLight('sky', new Vector3(0.2, 1, -0.4), scene);
     hemi.intensity = opts.night ? 0.45 : 0.85;
     hemi.groundColor = Color3.FromHexString(world.ground).scale(0.5);
     const sun = new DirectionalLight('sun', new Vector3(-0.4, -1, 0.6), scene);
-    sun.intensity = opts.night ? 0.25 : 0.75;
+    sun.intensity = opts.night ? 0.25 : 0.8;
+    sun.diffuse = Color3.FromHexString(look.sun);
     if (opts.shadows) {
       sun.position.set(0, 40, -20);
       this.shadow = new ShadowGenerator(1024, sun);
       this.shadow.useBlurExponentialShadowMap = false;
       this.shadow.usePoissonSampling = true;
     }
-    if (opts.night) scene.fogColor = Color3.FromHexString('#0B1026');
-    this.buildBackdrop(world.sky, world.ground);
+        this.buildBackdrop(look, world.ground);
     const palette = { ...SURFACE_COLOR, ...(CB[opts.colorBlind ?? ''] ?? {}) };
     for (const piece of track.pieces) {
       const mesh = this.buildPiece(piece, palette[track.surfaceOverride ?? piece.surface] ?? '#999999', world.ground);
@@ -189,27 +193,20 @@ export class TrackView {
     void span;
   }
 
-  private buildBackdrop(sky: [string, string], ground: string): void {
-    const far = CreatePlane('sky', { width: 4000, height: 600 }, this.scene);
-    const m = new StandardMaterial('skym', this.scene);
-    m.disableLighting = true;
-    m.emissiveColor = Color3.FromHexString(sky[1]);
-    far.material = m;
-    far.position.set(this.track.finishX / 2, 120, 220);
-    far.parent = this.root;
+  private buildBackdrop(look: Look, ground: string): void {
     const floor = CreateBox('floor', { width: Math.max(800, this.track.finishX + 400), height: 1, depth: 400 }, this.scene);
     floor.material = mat(this.scene, ground);
     floor.position.set(this.track.finishX / 2, Math.min(...this.track.pieces.flatMap((p) => p.pts.filter((_, i) => i % 2 === 1))) - 12, 180);
     floor.parent = this.root;
-    this.buildHills(sky, ground);
-    this.buildClouds();
+    this.buildHills(look);
+    if (look.sky === null) this.buildLightShafts();
   }
 
-  /** Three layers of soft hills that follow the course height, hazier the further they are, for real depth. */
-  private buildHills(sky: [string, string], ground: string): void {
+  /** Ridgelines follow the course height; each is hazier than the one in front, and the fog does the rest. */
+  private buildHills(look: Look): void {
     const x0 = this.track.start.x - 160;
     const x1 = this.track.finishX + 200;
-    const step = 5;
+    const step = 4;
     const samples: number[] = [];
     for (let x = x0; x <= x1; x += step) samples.push(this.groundAt(Math.max(this.track.start.x, Math.min(this.track.finishX, x))));
     const smooth = samples.map((_, i) => {
@@ -218,26 +215,55 @@ export class TrackView {
       return sum / n;
     });
     const layers = [
-      { z: 34, lift: 4, amp: 5, haze: 0.38, seed: 1, k: 0.8 },
-      { z: 62, lift: 12, amp: 9, haze: 0.62, seed: 2, k: 0.85 },
-      { z: 100, lift: 22, amp: 14, haze: 0.82, seed: 3, k: 0.9 },
+      { z: 30, lift: 3, amp: 5, seed: 1, k: 0.8 },
+      { z: 64, lift: 11, amp: 10, seed: 2, k: 0.85 },
+      { z: 110, lift: 22, amp: 16, seed: 3, k: 0.9 },
     ];
-    const skyC = Color3.FromHexString(sky[1]);
-    const gC = Color3.FromHexString(ground);
-    const base = Color3.Lerp(gC, new Color3(0.35, 0.5, 0.45), 0.35);
-    for (const L of layers) {
+    const hash = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    const shape = (x: number, L: (typeof layers)[number], i: number): number => {
+      const sd = L.seed;
+      switch (look.ridge) {
+        case 'forest': // rolling base with a ragged tree line on top
+          return L.amp * (0.5 * Math.sin(x * 0.02 + sd * 2.1) + 0.3 * Math.sin(x * 0.05 + sd)) + (0.9 + sd * 0.5) * (Math.abs(Math.sin(x * 0.9 + sd)) * 0.7 + 0.5 * Math.abs(Math.sin(x * 2.3 + sd * 3)));
+        case 'jagged': { // sharp ridged peaks
+          const r = (f: number, o: number) => 1 - Math.abs(Math.sin(x * f + o));
+          return L.amp * 1.5 * (0.6 * r(0.018, sd) ** 1.6 + 0.3 * r(0.043, sd * 2) ** 1.4 + 0.1 * r(0.11, sd * 3)) - L.amp * 0.4;
+        }
+        case 'dunes': // long asymmetric sand ridges
+          return L.amp * (0.9 * Math.abs(Math.sin(x * 0.016 + sd)) ** 0.8 + 0.3 * Math.abs(Math.sin(x * 0.05 + sd * 2)) ** 1.5) - L.amp * 0.3;
+        case 'city': { // blocky skyline
+          const bw = 7 + sd * 2;
+          const bi = Math.floor(x / bw);
+          return L.amp * 1.2 * (0.25 + 0.75 * hash(bi * 3.7 + sd * 11) ** 1.5) - L.amp * 0.3;
+        }
+        case 'smooth':
+          return L.amp * 0.5 * (0.6 * Math.sin(x * 0.015 + sd * 2.1) + 0.4 * Math.sin(x * 0.037 + sd)) + i * 0;
+        default:
+          return L.amp * (0.55 * Math.sin(x * 0.021 + sd * 2.1) + 0.3 * Math.sin(x * 0.047 + sd) + 0.15 * Math.sin(x * 0.11 + sd * 5));
+      }
+    };
+    const snowy = this.track.worldId === 4;
+    layers.forEach((L, li) => {
       const pos: number[] = [];
       const idx: number[] = [];
       const col: number[] = [];
-      const c = Color3.Lerp(base, skyC, L.haze);
+      const c = Color3.FromHexString(look.ridges[li]!);
+      const blocky = look.ridge === 'city';
       samples.forEach((_, i) => {
         const x = x0 + i * step;
-        const h = smooth[i]! * L.k + L.lift + L.amp * (0.55 * Math.sin(x * 0.021 + L.seed * 2.1) + 0.3 * Math.sin(x * 0.047 + L.seed) + 0.15 * Math.sin(x * 0.11 + L.seed * 5));
+        const h = smooth[i]! * L.k + L.lift + shape(x, L, i);
+        const top = snowy && h > L.lift + L.amp * 0.5 ? Color3.Lerp(c, Color3.White(), 0.75) : c.scale(1.08);
+        const bot = c.scale(0.72);
+        if (blocky && i > 0) {
+          // Square the skyline: repeat the previous height at this x so each building has a flat roof and straight sides.
+          const ph = smooth[i - 1]! * L.k + L.lift + shape(x - step, L, i - 1);
+          pos.push(x, ph, L.z, x, ph - 70, L.z);
+          col.push(top.r, top.g, top.b, 1, bot.r, bot.g, bot.b, 1);
+        }
         pos.push(x, h, L.z, x, h - 70, L.z);
-        const top = c.scale(1.05);
-        col.push(top.r, top.g, top.b, 1, c.r * 0.9, c.g * 0.9, c.b * 0.9, 1);
-        if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+        col.push(top.r, top.g, top.b, 1, bot.r, bot.g, bot.b, 1);
       });
+      for (let a = 0; a + 3 < pos.length / 3; a += 2) idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
       const mesh = new Mesh(`hills${L.z}`, this.scene);
       const vd = new VertexData();
       vd.positions = pos;
@@ -257,33 +283,21 @@ export class TrackView {
       mesh.parent = this.root;
       mesh.isPickable = false;
       mesh.freezeWorldMatrix();
-    }
+    });
   }
 
-  /** Puffy cloud clusters drifting in the far sky (static meshes; the camera motion gives the parallax). */
-  private buildClouds(): void {
-    const world = WORLDS.find((w) => w.id === this.track.worldId) ?? WORLDS[0]!;
-    if (['neon', 'ember', 'clockwork', 'coral'].includes(world.key)) return;
-    const cm = mat(this.scene, '#FFFFFF', { alpha: 0.88, emissive: true });
-    let seed = this.track.worldId * 313 + 7;
-    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-    const span = this.track.finishX - this.track.start.x;
-    for (let x = this.track.start.x - 60; x < this.track.finishX + 120; x += 55 + rnd() * 55) {
-      const cy = this.groundAt(Math.max(this.track.start.x, Math.min(this.track.finishX, x))) + 34 + rnd() * 26;
-      const z = 120 + rnd() * 50;
-      const puffs = 3 + Math.floor(rnd() * 3);
-      for (let i = 0; i < puffs; i++) {
-        const r = 5 + rnd() * 5;
-        const p = CreateSphere('cloud', { diameter: r * 2, segments: 8 }, this.scene);
-        p.scaling.y = 0.55;
-        p.position.set(x + i * r * 1.2, cy + (i % 2) * 1.5, z);
-        p.material = cm;
-        p.parent = this.root;
-        p.isPickable = false;
-        p.freezeWorldMatrix();
-      }
+  /** Underwater: slanted shafts of light from the surface. */
+  private buildLightShafts(): void {
+    const m = mat(this.scene, '#BFF3FF', { alpha: 0.07, emissive: true });
+    for (let x = this.track.start.x - 40; x < this.track.finishX + 60; x += 22) {
+      const p = CreatePlane('shaft', { width: 7 + ((x * 7) % 5), height: 160 }, this.scene);
+      p.material = m;
+      p.position.set(x, this.groundAt(Math.max(this.track.start.x, Math.min(this.track.finishX, x))) + 30, 40);
+      p.rotation.z = -0.25;
+      p.parent = this.root;
+      p.isPickable = false;
+      p.freezeWorldMatrix();
     }
-    void span;
   }
 
   /** Ground or platform: a top strip across the lane depth and a front face down to the base. */
