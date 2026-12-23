@@ -20,7 +20,7 @@ import {
 import { getDb, sql } from '@inkwheel/db';
 import type { PassTier } from '@inkwheel/proto';
 import type { FastifyInstance } from 'fastify';
-import { audit, fail, reasonOf, requirePerm, staffOf } from '../http.js';
+import { audit, fail, intParam, reasonOf, requirePerm, staffOf } from '../http.js';
 import { can } from '../roles.js';
 
 const REVIEW_HOLD_MS = 60_000;
@@ -79,7 +79,7 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/admin/api/config/:v', { config: { perm: 'configDraft' } }, async (req) => {
-    const v = Number((req.params as { v: string }).v);
+    const v = intParam((req.params as { v: string }).v);
     const row = await db.selectFrom('config_versions').selectAll().where('version', '=', v).executeTakeFirst();
     if (!row) fail(404, 'NOT_FOUND');
     const { config } = await activeConfig();
@@ -100,7 +100,7 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.put('/admin/api/config/drafts/:v', { config: { perm: 'configDraft' } }, async (req) => {
-    const v = Number((req.params as { v: string }).v);
+    const v = intParam((req.params as { v: string }).v);
     const b = req.body as { data: unknown; note?: string };
     const chk = checkConfig(b.data);
     if (!chk.ok) fail(400, 'CONFIG_INVALID', chk.errors.join('; '));
@@ -113,14 +113,14 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
   /** Opens the review screen; while the Owner works alone, Approve unlocks 60 seconds later. */
   app.post('/admin/api/config/drafts/:v/review', { config: { perm: 'configActivate' } }, async (req) => {
     const s = staffOf(req);
-    const v = Number((req.params as { v: string }).v);
+    const v = intParam((req.params as { v: string }).v);
     await db.updateTable('config_versions').set({ review_started_at: new Date(), reviewed_by: s.id }).where('version', '=', v).where('status', '=', 'draft').execute();
     return { unlocksAt: new Date(Date.now() + REVIEW_HOLD_MS).toISOString() };
   });
 
   app.post('/admin/api/config/drafts/:v/approve', { config: { perm: 'configActivate' } }, async (req) => {
     const s = staffOf(req);
-    const v = Number((req.params as { v: string }).v);
+    const v = intParam((req.params as { v: string }).v);
     const reason = reasonOf(req.body);
     const row = await db.selectFrom('config_versions').selectAll().where('version', '=', v).executeTakeFirst();
     if (!row || row.status !== 'draft') fail(409, 'CONFLICT', 'not a draft');
@@ -141,7 +141,7 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
   /** Activate an approved draft, or roll back to any earlier version (reason required). */
   app.post('/admin/api/config/:v/activate', { config: { perm: 'configActivate' } }, async (req) => {
     const s = staffOf(req);
-    const v = Number((req.params as { v: string }).v);
+    const v = intParam((req.params as { v: string }).v);
     const reason = reasonOf(req.body);
     const row = await db.selectFrom('config_versions').selectAll().where('version', '=', v).executeTakeFirst();
     if (!row) fail(404, 'NOT_FOUND');
@@ -220,7 +220,7 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
   );
 
   app.get('/admin/api/seasons/:n', { config: { perm: 'content' } }, async (req) => {
-    const n = Number((req.params as { n: string }).n);
+    const n = intParam((req.params as { n: string }).n);
     const s = await db.selectFrom('seasons').selectAll().where('number', '=', n).executeTakeFirst();
     if (!s) fail(404, 'NOT_FOUND');
     return { ...s, pass: parse<PassTier[]>(s.pass) };
@@ -230,6 +230,7 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
   app.post('/admin/api/seasons', { config: { perm: 'content' } }, async (req) => {
     const b = req.body as { number: number; theme: string; startsAt?: string; weeks?: number; pass?: PassTier[]; rankedPool?: string[] };
     const reason = reasonOf(req.body);
+    if (!Number.isInteger(b.number) || b.number < 1) fail(400, 'BAD_REQUEST', 'season number');
     const { config } = await activeConfig();
     const others = (await db.selectFrom('seasons').select(['number', 'starts_at', 'ends_at']).execute()) as { number: number; starts_at: Date; ends_at: Date }[];
     const prev = others.filter((o) => o.number < b.number).sort((a, x) => x.number - a.number)[0];
@@ -363,6 +364,7 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
     const s = staffOf(req);
     const b = req.body as { scope: 'active24h' | 'race'; raceId?: string; rewards: { coins?: number; gems?: number }; title: { en: string; id: string }; body: { en: string; id: string } };
     const reason = reasonOf(req.body);
+    if (!b.rewards || typeof b.rewards !== 'object') fail(400, 'BAD_REQUEST', 'rewards');
     if ((b.rewards.gems ?? 0) > 100 || (b.rewards.coins ?? 0) > 2000) {
       if (!can(s.roles, 'grantUnlimited')) fail(403, 'FORBIDDEN', 'over the compensation policy; ask an Admin');
     }
@@ -430,16 +432,16 @@ export async function liveopsRoutes(app: FastifyInstance): Promise<void> {
     const now = new Date();
     if (action === 'extend') {
       if (!b.endsAt) fail(400, 'BAD_REQUEST', 'endsAt');
-      await db.updateTable('maintenance').set({ ends_at: new Date(b.endsAt) }).where('id', '=', Number(id)).execute();
-    } else if (action === 'end') await db.updateTable('maintenance').set({ status: 'ended', ends_at: now }).where('id', '=', Number(id)).execute();
-    else if (action === 'cancel') await db.updateTable('maintenance').set({ status: 'cancelled' }).where('id', '=', Number(id)).where('status', '=', 'scheduled').execute();
+      await db.updateTable('maintenance').set({ ends_at: new Date(b.endsAt) }).where('id', '=', intParam(id)).execute();
+    } else if (action === 'end') await db.updateTable('maintenance').set({ status: 'ended', ends_at: now }).where('id', '=', intParam(id)).execute();
+    else if (action === 'cancel') await db.updateTable('maintenance').set({ status: 'cancelled' }).where('id', '=', intParam(id)).where('status', '=', 'scheduled').execute();
     else if (action === 'start-now') {
       requirePerm(req, 'emergency');
-      await db.updateTable('maintenance').set({ status: 'active', starts_at: now }).where('id', '=', Number(id)).execute();
+      await db.updateTable('maintenance').set({ status: 'active', starts_at: now }).where('id', '=', intParam(id)).execute();
     } else fail(400, 'BAD_REQUEST');
     await clearMaintenanceCache();
     const m = await currentMaintenance();
-    const row = await db.selectFrom('maintenance').selectAll().where('id', '=', Number(id)).executeTakeFirstOrThrow();
+    const row = await db.selectFrom('maintenance').selectAll().where('id', '=', intParam(id)).executeTakeFirstOrThrow();
     await toAll({ t: 'maintenance', d: { startsAt: new Date(row.starts_at as Date).toISOString(), endsAt: new Date(row.ends_at as Date).toISOString(), message: parse<Record<string, string>>(row.message), active: !!m?.active } });
     if (action === 'end') await toAll({ t: 'config.changed', d: { version: (await activeConfig()).version } });
     await audit(req, `maintenance.${action}`, { type: 'maintenance', id }, { after: b, reason });

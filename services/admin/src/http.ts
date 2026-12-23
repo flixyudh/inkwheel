@@ -96,6 +96,13 @@ export async function audit(
 }
 
 /** Every sanction, grant, refund and config change needs a reason. */
+/** A numeric path parameter (a version, season number or maintenance id); anything else is a 400, never a database error. */
+export function intParam(x: unknown): number {
+  const n = Number(x);
+  if (!Number.isInteger(n) || n < 0 || n > 2_147_483_647) fail(400, 'BAD_REQUEST', 'id');
+  return n;
+}
+
 export function reasonOf(body: unknown): string {
   const r = (body as { reason?: unknown } | undefined)?.reason;
   if (typeof r !== 'string' || r.trim().length < 3) fail(400, 'REASON_REQUIRED', 'a reason is required');
@@ -109,6 +116,18 @@ export function installAdminHooks(app: FastifyInstance): void {
     if (typeof api.status === 'number' && typeof api.code === 'string') return reply.status(api.status).send({ error: { code: api.code, message: err.message } });
     if (err.validation) return reply.status(400).send({ error: { code: 'BAD_REQUEST', message: err.message } });
     if (err.statusCode && err.statusCode < 500) return reply.status(err.statusCode).send({ error: { code: 'BAD_REQUEST', message: err.message } });
+    // Bad input that reaches Postgres (a malformed id, a missing required value) is the caller's mistake, not a server fault.
+    const pg = (err as unknown as { code?: string }).code;
+    if (typeof pg === 'string' && /^(22|23)/.test(pg)) {
+      const dup = pg === '23505' || pg === '23503';
+      return reply.status(dup ? 409 : 400).send({ error: { code: dup ? 'CONFLICT' : 'BAD_REQUEST', message: pg === '22P02' ? 'a value has the wrong format' : pg === '23502' ? 'a required value is missing' : dup ? 'conflicts with existing data' : 'a value is not allowed' } });
+    }
+    if ((err as { name?: string }).name === 'NoResultError' || err.message === 'no result') return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'not found' } });
+    // A body with the wrong shape (a string where a list was expected) trips a TypeError in the handler.
+    if (err instanceof TypeError && req.method !== 'GET') {
+      log.warn({ err: err.message, url: req.url }, 'malformed request body');
+      return reply.status(400).send({ error: { code: 'BAD_REQUEST', message: 'the request body has the wrong shape' } });
+    }
     log.error({ err: err.message, url: req.url }, 'admin error');
     return reply.status(500).send({ error: { code: 'INTERNAL', message: 'internal error' } });
   });

@@ -81,7 +81,7 @@ export async function opsRoutes(app: FastifyInstance): Promise<void> {
     const t = await db.selectFrom('support_tickets').selectAll().where('id', '=', id).executeTakeFirst();
     if (!t) fail(404, 'NOT_FOUND');
     await db.insertInto('support_messages').values({ ticket_id: id, author: `staff:${s.id}`, body }).execute();
-    await db.updateTable('support_tickets').set({ status: b.close ? 'closed' : 'answered', assignee: s.id, closed_at: b.close ? new Date() : null }).where('id', '=', id).execute();
+    await db.updateTable('support_tickets').set({ status: b.close ? 'closed' : 'waiting', assignee: s.id, closed_at: b.close ? new Date() : null }).where('id', '=', id).execute();
     if (t.player_id) {
       await sendInbox({ playerId: t.player_id as string, type: 'support', titleKey: 'inbox.support_reply.title', bodyKey: 'inbox.support_reply.body', params: { ticketId: id, text: body.slice(0, 500) } });
     }

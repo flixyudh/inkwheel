@@ -129,7 +129,7 @@ export function Chat({ me }: PageProps) {
       <Table rows={fr.data ?? []} cols={['channel', 'mode', 'until']} empty="No channel is frozen." />
       <h2>Messages</h2>
       <Loading error={r.error} loading={r.loading} />
-      <Table rows={r.data ?? []} cols={['created_at', 'channel', 'display_name', 'body', 'quick_id', 'deleted_by', ['', (x) => (!x.deleted_by ? <Act label="Delete" path={`/chat/${String(x.id)}/delete`} danger after={() => void r.reload()} /> : null)]]} />
+      <Table rows={r.data ?? []} cols={['created_at', 'channel', 'display_name', ['body', (x) => (x.body ? String(x.body) : x.quick_id ? `Quick chat #${String(x.quick_id)}` : '')], 'quick_id', 'deleted_by', ['', (x) => (!x.deleted_by ? <Act label="Delete" path={`/chat/${String(x.id)}/delete`} danger after={() => void r.reload()} /> : null)]]} />
     </Page>
   );
 }

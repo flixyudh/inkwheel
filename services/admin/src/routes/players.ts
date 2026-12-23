@@ -209,7 +209,7 @@ export async function playerRoutes(app: FastifyInstance): Promise<void> {
     const b = req.body as { items?: string[] };
     const reason = reasonOf(req.body);
     const items = b.items ?? [];
-    if (!items.length) fail(400, 'BAD_REQUEST');
+    if (!Array.isArray(items) || !items.length || items.some((i) => typeof i !== 'string')) fail(400, 'BAD_REQUEST', 'items');
     await db.deleteFrom('inventory').where('player_id', '=', id).where('item_id', 'in', items).execute();
     await audit(req, 'player.remove_items', { type: 'player', id }, { before: items, reason });
     return { ok: true };
