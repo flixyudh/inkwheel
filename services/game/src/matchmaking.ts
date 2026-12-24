@@ -58,9 +58,8 @@ async function blockedSet(ids: string[]): Promise<Set<string>> {
 }
 
 /**
- * Quick, Ranked and Event matchmaking (Backend spec, Matchmaking): the open room whose average
- * rating is closest within a window that widens by 100 every 2 s of waiting, with seats for the
- * whole party and no blocked players. No match creates a room with its fill timer.
+ * Quick, Ranked and Event: Race Now always opens a private waiting room with the player (and their party) in it; the host
+ * presses Play to start. A player is never dropped into someone else's room that is about to start without a Play of their own.
  */
 export async function queue(playerId: string, mode: 'quick' | 'ranked' | 'event', waitedMs: number, eventId?: string): Promise<SeatTicket[]> {
   const { config } = await activeConfig();
@@ -84,31 +83,6 @@ export async function queue(playerId: string, mode: 'quick' | 'ranked' | 'event'
     if (m === playerId) continue;
     const r = await getDb().selectFrom('ratings').select('rating').where('player_id', '=', m).where('family', '=', mode === 'ranked' ? 'ranked' : 'casual').executeTakeFirst();
     rating = Math.max(rating, Number(r?.rating ?? 1500));
-  }
-  const window = config.matchmaking.ratingWindowStart + config.matchmaking.ratingWindowStep * Math.floor(Math.max(0, waitedMs) / config.matchmaking.ratingWindowEveryMs);
-  const blocked = await blockedSet(members);
-  const cands = await vk().zrangebyscore(`mm:${mode}:${region}`, rating - window, rating + window, 'WITHSCORES');
-  const scored: { id: string; d: number }[] = [];
-  for (let i = 0; i < cands.length; i += 2) scored.push({ id: cands[i]!, d: Math.abs(Number(cands[i + 1]) - rating) });
-  scored.sort((a, b) => a.d - b.d);
-  for (const c of scored) {
-    const room = await matchMaker.getRoomById(c.id).catch(() => undefined);
-    if (!room || room.locked) {
-      await vk().zrem(`mm:${mode}:${region}`, c.id);
-      continue;
-    }
-    const meta = (room.metadata ?? {}) as { free?: number; players?: string[]; eventId?: string | null };
-    if ((meta.free ?? 0) < members.length) continue;
-    if ((meta.players ?? []).some((p) => blocked.has(p))) continue;
-    if (mode === 'event' && meta.eventId !== (eventId ?? null)) continue;
-    try {
-      const out: SeatTicket[] = [];
-      for (const m of members) out.push(await reserve(room, m));
-      await notifyParty(members, playerId, out, mode);
-      return out;
-    } catch {
-      continue;
-    }
   }
   const room = await matchMaker.createRoom('race', { mode, region, avgRating: rating, eventId });
   const out: SeatTicket[] = [];

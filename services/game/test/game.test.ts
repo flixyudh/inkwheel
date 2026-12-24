@@ -79,7 +79,7 @@ describe('race server', () => {
     await room.leave();
   });
 
-  it('waits in a lobby until Play, then lets a second player join the search and fills with bots', async () => {
+  it('waits in a lobby until Play, then never seats a second player in it, and fills with bots', async () => {
     const a = await makePlayer(10);
     const b = await makePlayer(10);
     const ta = await call('/iw/queue', a.token, { mode: 'quick', waitedMs: 0 });
@@ -98,16 +98,13 @@ describe('race server', () => {
     ra.send('room.play');
     await new Promise((r) => setTimeout(r, 150));
     expect(statesA.some((x) => x.phase === 'filling')).toBe(true);
+    // Race Now never drops b into a's room, even while it searches: b gets a waiting room of their own.
     const tb = await call('/iw/queue', b.token, { mode: 'quick', waitedMs: 0 });
-    expect(tb.json.roomId).toBe(ta.json.roomId);
-    const rb = await cb.consumeSeatReservation(tb.json.reservation);
-    for (const r of [rb]) for (const m of ['race.snapshot', 'race.hash', 'race.finish', 'race.wheelAck', 'race.wheelShape', 'room.state', 'race.emote', 'race.resync']) r.onMessage(m, () => undefined);
-    const done = (r: typeof ra) => new Promise<any>((resolve) => r.onMessage('race.results', resolve));
-    // b drops mid-race; a bot drives; b rejoins with a fresh ticket.
-    setTimeout(() => void rb.leave(false), 1200);
-    const resA = await done(ra);
+    expect(tb.json.roomId).not.toBe(ta.json.roomId);
+    const done = new Promise<any>((resolve) => ra.onMessage('race.results', resolve));
+    const resA = await done;
     expect(resA.entries.length).toBe(8);
-    expect(resA.entries.filter((e: any) => !e.isBot).length).toBe(2);
+    expect(resA.entries.filter((e: any) => !e.isBot).length).toBe(1);
     await ra.leave();
   });
 
