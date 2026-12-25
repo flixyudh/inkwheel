@@ -273,6 +273,44 @@
   "VALIDATION": "Something in that isn’t right. Check and try again.",
   "load": "Could not load. Check your connection."
  },
+ "flavor": {
+  "banner": {
+   "0": "Hang it behind your name for all to see.",
+   "1": "Your colours, flying on your profile."
+  },
+  "burst": {
+   "0": "Pops at every checkpoint and every finish.",
+   "1": "A little fireworks show, just for you."
+  },
+  "emote": {
+   "0": "Say it without chatting. Works in every race.",
+   "1": "Show the lobby exactly how you feel."
+  },
+  "frame": {
+   "0": "A border worthy of your profile picture.",
+   "1": "Frame your face, flex your style."
+  },
+  "ink": {
+   "0": "The line you draw is the wheel you ride.",
+   "1": "Every stroke leaves its own mark on the track."
+  },
+  "pose": {
+   "0": "Strike it on the podium.",
+   "1": "The finish-line move everyone remembers."
+  },
+  "rider": {
+   "0": "A fearless racer who never lifts the pen.",
+   "1": "Small paws, big finish-line dreams."
+  },
+  "trail": {
+   "0": "Leaves a shimmering trace for everyone behind you.",
+   "1": "Where you roll, the track remembers."
+  },
+  "vehicle": {
+   "0": "Built for one thing: carrying your wheel to the flag.",
+   "1": "Odd to look at, hard to catch."
+  }
+ },
  "friends": {
   "clanNight": "Make a clan night room",
   "create": "Make a room",
@@ -373,13 +411,23 @@
   }
  },
  "locker": {
+  "dragHint": "Drag to turn",
+  "earnIt": "Earn it in game",
+  "earnOnly": "Earn this by playing.",
   "emotes": "Pick up to 4 emotes for races.",
   "equip": "Equip",
   "equipped": "Equipped",
   "fair": "Cosmetic only · everyone has equal stats",
   "from": "From",
   "fullSet": "Full set glow is on",
-  "remove": "Remove"
+  "grid": "Your cosmetics",
+  "locked": "Locked",
+  "preview": "Live preview",
+  "remove": "Remove",
+  "set": "{{name}} Set",
+  "stageLabel": "Preview: drag to turn the model",
+  "unlock": "Unlock",
+  "viewShop": "View in Shop"
  },
  "missions": {
   "chest": "Daily chest",

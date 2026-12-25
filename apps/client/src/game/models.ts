@@ -294,6 +294,9 @@ export function buildRider(scene: Scene, a: RiderAssets, parent?: TransformNode)
   return root;
 }
 
+/** Vehicle bodies drawn in code: a tub, a sneaker and a kick scooter have no matching model in the kits. */
+export const PROCEDURAL_VEHICLES = new Set(['bathtub', 'shoe', 'scooter']);
+
 /** A vehicle body sitting above the wheel axle. Length runs along x. */
 export function buildVehicle(scene: Scene, a: VehicleAssets, parent?: TransformNode): TransformNode {
   const root = new TransformNode('vehicle', scene);
@@ -302,7 +305,8 @@ export function buildVehicle(scene: Scene, a: VehicleAssets, parent?: TransformN
   const c2 = a.colors?.[1] ?? '#181C1B';
   const p = { scene, parent: root };
   const spec = MANIFEST.vehicles[a.body ?? 'kart'];
-  const placed = spec ? place(scene, spec, 0, a.skin) : null;
+  // The three bodies with no fitting kit model are built in code; the rest are kit models in the item's own colour.
+  const placed = spec && !PROCEDURAL_VEHICLES.has(a.body ?? '') ? place(scene, spec, 0, a.skin ?? (a.colors?.[0] ? `tint:${a.colors[0]}` : '')) : null;
   if (placed) {
     placed.node.parent = root;
     placed.node.rotation.y = Math.PI / 2; // the file's front is +z; vehicles run toward +x here
@@ -314,15 +318,62 @@ export function buildVehicle(scene: Scene, a: VehicleAssets, parent?: TransformN
     case 'buggy':
       box(p, 1.3, 0.3, 0.7, c1, 0, 0.1), cyl(p, 0.05, 0.05, 0.7, c2, -0.3, 0.5), cyl(p, 0.05, 0.05, 0.7, c2, 0.3, 0.5), box(p, 0.7, 0.05, 0.7, c2, 0, 0.85);
       break;
-    case 'scooter':
-      box(p, 1.1, 0.15, 0.35, c1, 0, 0), cyl(p, 0.06, 0.06, 0.9, c2, 0.45, 0.45).rotation.set(0, 0, -0.2);
+    case 'scooter': {
+      box(p, 1.1, 0.1, 0.4, c1, 0, 0);
+      box(p, 0.5, 0.04, 0.34, c2, -0.15, 0.07);
+      box(p, 0.34, 0.05, 0.3, c1, -0.5, 0.2).rotation.set(0, 0, 0.25);
+      box(p, 0.34, 0.05, 0.22, c1, 0.5, 0.18);
+      cyl(p, 0.07, 0.07, 0.95, '#CFD8DC', 0.46, 0.5).rotation.set(0, 0, -0.18);
+      cyl(p, 0.05, 0.05, 0.62, c2, 0.36, 0.97).rotation.set(Math.PI / 2, 0, 0);
+      ball(p, 0.1, '#FFFFFF', 0.36, 0.97, 0.33);
+      ball(p, 0.1, '#FFFFFF', 0.36, 0.97, -0.33);
+      ball(p, 0.13, '#FFF59D', 0.62, 0.62).material = mat(scene, '#FFF59D', { emissive: true });
+      ball(p, 0.09, '#FFC107', 0.28, 0.84, 0.0);
+      root.metadata = { top: 1 };
       break;
-    case 'bathtub':
-      box(p, 1.3, 0.5, 0.7, '#FFFFFF', 0, 0.2), box(p, 1.15, 0.1, 0.55, '#81D4FA', 0, 0.42);
+    }
+    case 'bathtub': {
+      // A claw-foot tub: coloured shell, white rolled rim, water, four brass feet, a tap and a duck.
+      box(p, 1.2, 0.46, 0.7, c1, 0, 0.22);
+      cyl(p, 0.7, 0.7, 0.46, c1, -0.6, 0.22, 0, 14);
+      cyl(p, 0.7, 0.7, 0.46, c1, 0.6, 0.22, 0, 14);
+      box(p, 1.2, 0.05, 0.56, '#81D4FA', 0, 0.46);
+      cyl(p, 0.56, 0.56, 0.05, '#81D4FA', -0.6, 0.46, 0, 14);
+      cyl(p, 0.56, 0.56, 0.05, '#81D4FA', 0.6, 0.46, 0, 14);
+      box(p, 1.2, 0.07, 0.08, '#FFFFFF', 0, 0.5, 0.33);
+      box(p, 1.2, 0.07, 0.08, '#FFFFFF', 0, 0.5, -0.33);
+      for (const sx of [-0.62, 0.62]) {
+        const rim = CreateTorus('rim', { diameter: 0.7, thickness: 0.08, tessellation: 18 }, scene);
+        rim.material = mat(scene, '#FFFFFF');
+        rim.parent = root;
+        rim.position.set(sx, 0.5, 0);
+      }
+      for (const [fx, fz] of [[-0.55, -0.26], [-0.55, 0.26], [0.55, -0.26], [0.55, 0.26]] as const) {
+        cyl(p, 0.06, 0.1, 0.14, '#E0B04A', fx, -0.04, fz, 6);
+        ball(p, 0.17, '#E0B04A', fx, -0.12, fz);
+      }
+      cyl(p, 0.05, 0.05, 0.3, '#CFD8DC', 0.78, 0.62, 0, 6);
+      cyl(p, 0.04, 0.04, 0.2, '#CFD8DC', 0.7, 0.78, 0, 6).rotation.set(0, 0, Math.PI / 2);
+      ball(p, 0.2, '#FFD93B', -0.2, 0.58, 0.05);
+      ball(p, 0.13, '#FFD93B', -0.12, 0.7, 0.05);
+      box(p, 0.08, 0.04, 0.08, '#FF9800', -0.04, 0.69, 0.05);
+      root.metadata = { top: 0.8 };
       break;
-    case 'shoe':
-      box(p, 1.2, 0.35, 0.55, c1, 0, 0.1), box(p, 0.5, 0.5, 0.55, c1, -0.35, 0.35), box(p, 1.25, 0.1, 0.6, '#FFFFFF', 0, -0.06);
+    }
+    case 'shoe': {
+      // A chunky sneaker: white sole, coloured upper, toe cap, tongue and laces.
+      box(p, 1.35, 0.1, 0.56, '#FFFFFF', 0, -0.04);
+      box(p, 0.95, 0.3, 0.5, c1, -0.1, 0.16);
+      ball(p, 0.5, '#FFFFFF', 0.52, 0.1, 0, 4).scaling.set(1.1, 0.62, 1.05);
+      box(p, 0.34, 0.5, 0.5, c1, -0.5, 0.3);
+      box(p, 0.36, 0.08, 0.5, c2, -0.5, 0.56);
+      box(p, 0.14, 0.36, 0.3, c2, 0.1, 0.4).rotation.set(0, 0, -0.55);
+      for (let i = 0; i < 3; i++) box(p, 0.05, 0.04, 0.3, '#FFFFFF', 0.28 - i * 0.16, 0.3 + i * 0.045).rotation.set(0, 0, -0.35);
+      box(p, 0.55, 0.07, 0.01, c2, -0.05, 0.12, 0.26);
+      box(p, 0.55, 0.07, 0.01, c2, -0.05, 0.12, -0.26);
+      root.metadata = { top: 0.65 };
       break;
+    }
     case 'teacup':
       cyl(p, 1, 0.7, 0.6, c1, 0, 0.25, 0, 12), CreateTorus('h', { diameter: 0.4, thickness: 0.08, tessellation: 10 }, scene).parent = root;
       break;

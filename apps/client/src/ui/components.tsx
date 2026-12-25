@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type ReactNode , useId, isValidElement, cl
 import { useTranslation } from 'react-i18next';
 import { fmtNum, itemName } from '../i18n/index.js';
 import { useNav } from '../stores/nav.js';
+import { ItemArt } from '../locker/art.js';
+import { itemTint } from '../locker/util.js';
 
 export function Icon({ name, fill, className, label, style }: { name: string; fill?: boolean; className?: string; label?: string; style?: React.CSSProperties }) {
   return (
@@ -126,30 +128,28 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   return <button type="button" role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />;
 }
 
-const SLOT_ICON: Record<string, string> = { rider: 'face', vehicle: 'directions_car', ink: 'brush', trail: 'auto_awesome', burst: 'flare', emote: 'sentiment_satisfied', pose: 'accessibility_new', frame: 'crop_square', banner: 'flag' };
-
-/** Item art drawn from its asset colours (no baked text, no image files). */
+/** The art for an item: the real 3D model for riders and vehicles, vector art for everything else, on a clean studio tile. */
 export function ItemThumb({ id, size = 72 }: { id: string; size?: number }) {
   const it = ITEMS_BY_ID.get(id);
-  const a = (it?.assets ?? {}) as Record<string, unknown>;
-  const colors = (a.colors as string[] | undefined) ?? [(a.color as string) ?? '#B0BEC5', '#FFFFFF'];
+  const tint = itemTint(it);
   return (
-    <div className="thumb" style={{ width: size, height: size, background: `radial-gradient(circle at 50% 40%, ${colors[1] ?? '#fff'} 0%, ${colors[0]} 70%)` }}>
-      <Icon name={SLOT_ICON[it?.slot ?? 'rider'] ?? 'star'} fill style={{ fontSize: size * 0.5, color: '#181C1B', opacity: 0.8 }} />
+    <div className="thumb" style={{ width: size, height: size, background: `radial-gradient(ellipse at 50% 38%, #FFFFFF 0%, ${tint} 100%)` }}>
+      <ItemArt id={id} size={Math.round(size * 0.94)} />
     </div>
   );
 }
 
 export function ItemCard({ id, owned, equipped, isNew, locked, selected, price, onClick }: { id: string; owned?: boolean; equipped?: boolean; isNew?: boolean; locked?: boolean; selected?: boolean; price?: ReactNode; onClick?: () => void }) {
   const it = ITEMS_BY_ID.get(id);
+  const { t } = useTranslation();
   return (
-    <button type="button" className={`item r-${it?.rarity ?? 'common'}${selected ? ' selected' : ''}${locked ? ' locked' : ''}`} onClick={onClick} aria-pressed={selected}>
-      <ItemThumb id={id} />
+    <button type="button" className={`item r-${it?.rarity ?? 'common'}${selected ? ' selected' : ''}${locked && !owned ? ' locked' : ''}${equipped ? ' equipped' : ''}`} onClick={onClick} aria-pressed={selected}>
+      <ItemThumb id={id} size={88} />
       <span className="name">{itemName(it?.name)}</span>
       {price}
-      {equipped && <Icon name="check_circle" fill className="tick" />}
+      {equipped && <span className="badge-eq"><Icon name="check" />{t('locker.equipped', 'Equipped')}</span>}
       {isNew && <span className="new chip" style={{ background: 'var(--c-accent)', color: '#fff' }}>NEW</span>}
-      {!owned && locked && <Icon name="lock" className="tick" />}
+      {!owned && locked && <span className="lock-chip" role="img" aria-label={t('locker.locked', 'Locked')}><Icon name="lock" fill /></span>}
     </button>
   );
 }

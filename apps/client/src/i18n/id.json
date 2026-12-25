@@ -273,6 +273,44 @@
   "VALIDATION": "Ada yang belum tepat. Periksa lalu coba lagi.",
   "load": "Gagal memuat. Periksa koneksimu."
  },
+ "flavor": {
+  "banner": {
+   "0": "Pasang di belakang namamu agar semua melihat.",
+   "1": "Warna-warnamu berkibar di profilmu."
+  },
+  "burst": {
+   "0": "Meletus di setiap checkpoint dan garis finis.",
+   "1": "Pertunjukan kembang api kecil, khusus untukmu."
+  },
+  "emote": {
+   "0": "Bilang tanpa mengetik. Bisa dipakai di setiap balapan.",
+   "1": "Tunjukkan perasaanmu ke seisi lobi."
+  },
+  "frame": {
+   "0": "Bingkai yang pantas untuk foto profilmu.",
+   "1": "Bingkai wajahmu, pamerkan gayamu."
+  },
+  "ink": {
+   "0": "Garis yang kamu gambar adalah roda yang kamu naiki.",
+   "1": "Setiap goresan meninggalkan jejaknya di lintasan."
+  },
+  "pose": {
+   "0": "Bergaya di atas podium.",
+   "1": "Gerakan finis yang selalu diingat."
+  },
+  "rider": {
+   "0": "Pembalap pemberani yang tak pernah mengangkat penanya.",
+   "1": "Kaki mungil, mimpi besar menuju garis finis."
+  },
+  "trail": {
+   "0": "Meninggalkan jejak berkilau untuk semua yang di belakangmu.",
+   "1": "Ke mana kamu menggelinding, lintasan mengingatnya."
+  },
+  "vehicle": {
+   "0": "Dibuat untuk satu hal: membawa rodamu ke bendera finis.",
+   "1": "Bentuknya aneh, susah dikejar."
+  }
+ },
  "friends": {
   "clanNight": "Buat ruang malam klan",
   "create": "Buat ruang",
@@ -373,13 +411,23 @@
   }
  },
  "locker": {
+  "dragHint": "Geser untuk memutar",
+  "earnIt": "Raih lewat permainan",
+  "earnOnly": "Dapatkan ini dengan bermain.",
   "emotes": "Pilih sampai 4 emote untuk balapan.",
   "equip": "Pakai",
   "equipped": "Dipakai",
   "fair": "Hanya kosmetik · semua punya statistik yang sama",
   "from": "Dari",
   "fullSet": "Cahaya set lengkap menyala",
-  "remove": "Lepas"
+  "grid": "Kosmetikmu",
+  "locked": "Terkunci",
+  "preview": "Pratinjau langsung",
+  "remove": "Lepas",
+  "set": "Set {{name}}",
+  "stageLabel": "Pratinjau: geser untuk memutar model",
+  "unlock": "Buka",
+  "viewShop": "Lihat di Toko"
  },
  "missions": {
   "chest": "Peti harian",
