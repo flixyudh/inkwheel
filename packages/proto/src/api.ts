@@ -159,7 +159,8 @@ export const LoadoutBody = T.Object(
 );
 export const ShopBuyBody = T.Object(
   {
-    kind: T.Union([T.Literal('item'), T.Literal('offer'), T.Literal('gold_pass'), T.Literal('gold_pass_plus'), T.Literal('no_ads'), T.Literal('starter'), T.Literal('event_item')]),
+    kind: T.Union([T.Literal('item'), T.Literal('offer'), T.Literal('gold_pass'), T.Literal('gold_pass_plus'), T.Literal('no_ads'), T.Literal('starter'), T.Literal('event_item'), T.Literal('chest_regular'), T.Literal('chest_premium')]),
+    count: T.Optional(T.Union([T.Literal(1), T.Literal(10)])),
     id: T.Optional(T.String({ maxLength: 64 })),
     currency: T.Optional(T.Union([T.Literal('coins'), T.Literal('gems'), T.Literal('tickets')])),
   },
@@ -252,6 +253,8 @@ export interface ShopResponse {
   };
   donation: { enabled: boolean; providers: { id: string; pageUrl: string }[]; cutPercent: number; rupiahPerGem: number; minIdr: number };
   freeCoins: { left: number; amount: number };
+  /** Shop chests with their shown odds. `opens` is how many items have passed since the last legendary (the pity counter). */
+  chests: { enabled: boolean; kinds: { kind: 'regular' | 'premium'; currency: 'coins' | 'gems'; price: number; tenPrice: number; odds: Record<string, number>; tenMin: string; pity: number; opens: number; available: boolean }[] };
   event: { id: string; tickets: number; items: { itemId: string; price: number; owned: boolean }[] } | null;
 }
 

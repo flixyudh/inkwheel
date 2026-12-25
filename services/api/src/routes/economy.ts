@@ -27,6 +27,7 @@ import {
   processDonation,
   rerollMission,
   rollChest,
+  rollGacha,
   token,
   verifySaweriaSignature,
   localWeekStart,
@@ -143,6 +144,7 @@ export async function economyRoutes(app: FastifyInstance): Promise<void> {
       const has = (bought.get('starter') ?? 0) > 0;
       if (has || until > now) starter = { gems: sp.gems, coins: sp.coins, item: sp.item, availableUntil: has ? null : until.toISOString(), bought: has };
     }
+    const pity = new Map((await getDb().selectFrom('gacha_pity').select(['kind', 'opens']).where('player_id', '=', c.playerId).execute()).map((r) => [r.kind as string, Number(r.opens)]));
     const ds = await getDb().selectFrom('daily_state').select(['shop_free_coins']).where('player_id', '=', c.playerId).where('day', '=', day).executeTakeFirst();
     const ev = await getDb().selectFrom('events_live').selectAll().where('starts_at', '<=', now).where('ends_at', '>', now).where('status', '!=', 'cancelled').orderBy('starts_at').executeTakeFirst();
     const wallet = await getWallet(c.playerId);
@@ -167,6 +169,13 @@ export async function economyRoutes(app: FastifyInstance): Promise<void> {
         rupiahPerGem: c.cfg.monetization.donations.rupiahPerGem,
         minIdr: c.cfg.monetization.donations.minDonationIdr,
       },
+      chests: {
+        enabled: c.cfg.economy.gacha.enabled,
+        kinds: (['regular', 'premium'] as const).map((kind) => {
+          const def = c.cfg.economy.gacha[kind];
+          return { kind, currency: kind === 'premium' ? ('gems' as const) : ('coins' as const), price: def.price, tenPrice: def.tenPrice, odds: def.odds, tenMin: def.tenMin, pity: def.pity, opens: Number(pity.get(kind) ?? 0), available: kind === 'premium' ? gate.gemChests : true };
+        }),
+      },
       freeCoins: {
         left: c.cfg.monetization.ads.enabled && c.cfg.monetization.ads.rewarded.enabled ? Math.max(0, c.cfg.monetization.ads.rewarded.shopFreeCoinsPerDay - Number(ds?.shop_free_coins ?? 0)) : 0,
         amount: c.cfg.monetization.ads.rewarded.shopFreeCoins,
@@ -184,7 +193,7 @@ export async function economyRoutes(app: FastifyInstance): Promise<void> {
   app.post('/v1/shop/buy', { config: { idempotent: true }, schema: { body: ShopBuyBody } }, async (req) => {
     const c = ctx(req);
     if (!c.cfg.client.switches.shopPurchases) fail(503, 'FEATURE_OFF');
-    const b = req.body as { kind: string; id?: string; currency?: 'coins' | 'gems' | 'tickets' };
+    const b = req.body as { kind: string; id?: string; count?: 1 | 10; currency?: 'coins' | 'gems' | 'tickets' };
     const key = `shop:${c.playerId}:${req.headers['idempotency-key']}`;
     const db = getDb();
     const p = await playerBasics(c.playerId);
@@ -256,6 +265,30 @@ export async function economyRoutes(app: FastifyInstance): Promise<void> {
           );
           await sql`insert into purchase_limits (player_id, offer_id, count) values (${c.playerId}, 'starter', 1) on conflict (player_id, offer_id) do update set count = 1`.execute(tx);
           return r;
+        });
+      }
+      case 'chest_regular':
+      case 'chest_premium': {
+        const kind = b.kind === 'chest_premium' ? 'premium' : 'regular';
+        const g = c.cfg.economy.gacha;
+        if (!g.enabled) fail(503, 'FEATURE_OFF');
+        if (kind === 'premium' && !capabilities(await loadGateInput(c.playerId), c.cfg).gemChests) fail(403, 'FORBIDDEN', 'premium chests are not available for this account');
+        const count = b.count === 10 ? 10 : 1;
+        const def = g[kind];
+        const price = count === 10 ? def.tenPrice : def.price;
+        return db.transaction().execute(async (tx) => {
+          await sql`insert into gacha_pity (player_id, kind) values (${c.playerId}, ${kind}) on conflict do nothing`.execute(tx);
+          const row = await tx.selectFrom('gacha_pity').select('opens').where('player_id', '=', c.playerId).where('kind', '=', kind).forUpdate().executeTakeFirstOrThrow();
+          const owned = new Set((await tx.selectFrom('inventory').select('item_id').where('player_id', '=', c.playerId).execute()).map((r) => r.item_id as string));
+          const roll = rollGacha(c.cfg, kind, count, owned, Number(row.opens));
+          const r = await applyEconomy(
+            { playerId: c.playerId, idempotencyKey: key, reason: 'shop_buy', ref: `chest_${kind}_x${count}`, currency: kind === 'premium' ? gems(price) : { coins: -price }, items: roll.items.map((itemId) => ({ itemId, source: 'chest' })) },
+            c.cfg,
+            tx,
+          );
+          if (r.repeated) return { ...r, pulls: [...r.itemsGranted, ...r.duplicates] };
+          await tx.updateTable('gacha_pity').set({ opens: roll.opens, updated_at: new Date() }).where('player_id', '=', c.playerId).where('kind', '=', kind).execute();
+          return { ...r, pulls: roll.items };
         });
       }
       case 'event_item': {

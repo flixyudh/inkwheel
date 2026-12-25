@@ -1,0 +1,15 @@
+{
+ "shop.chests": "Peti",
+ "chest.regular": "Peti Biasa",
+ "chest.premium": "Peti Premium",
+ "chest.regularHint": "Dibeli dengan koin",
+ "chest.premiumHint": "Langka atau lebih baik, selalu",
+ "chest.intro": "Tiap buka memberi item acak. Peluangnya ditampilkan di sini sebelum kamu membeli. Item yang sudah kamu punya berubah jadi koin.",
+ "chest.pity": "Legendaris dijamin",
+ "chest.tenHint": "Buka ×10 harganya sama dengan 9 dan berisi minimal satu item {{rarity}} atau lebih baik.",
+ "chest.open1": "Buka ×1",
+ "chest.open10": "Buka ×10",
+ "chest.openTen": "{{name}} ×10",
+ "chest.odds": "Peluang drop",
+ "chest.locked": "Peti Premium tidak tersedia untuk akun ini."
+}

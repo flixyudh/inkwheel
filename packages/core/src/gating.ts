@@ -29,6 +29,8 @@ export interface Capabilities {
   purchases: boolean;
   monthlySpendCapIdr: number | null;
   popupOffers: boolean;
+  /** Premium (gem) shop chests: never for under-13 accounts or while the account is in limited mode. */
+  gemChests: boolean;
   personalisedAds: boolean;
   profiling: boolean;
   push: boolean;
@@ -66,6 +68,7 @@ export function capabilities(p: GateInput, cfg: GameConfig): Capabilities {
     purchases: !limitedMode && perm('purchases'),
     monthlySpendCapIdr: cap,
     popupOffers: !limitedMode && p.ageBand !== 'under13',
+    gemChests: !limitedMode && p.ageBand !== 'under13',
     personalisedAds: !minor && !needsAge,
     profiling: !minor && !needsAge,
     push: !limitedMode && perm('push'),

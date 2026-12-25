@@ -74,6 +74,19 @@
   "safety": "Don’t share personal details like your address, school or phone number. Tap the flag on a message to report it, or block the sender.",
   "toggle": "Show quick chat"
  },
+ "chest": {
+  "intro": "Each open gives random items. The odds are shown here, before you buy. An item you already own turns into coins.",
+  "locked": "Premium chests are not available for this account.",
+  "odds": "Drop odds",
+  "open1": "Open ×1",
+  "open10": "Open ×10",
+  "openTen": "{{name}} ×10",
+  "pity": "Legendary guaranteed",
+  "premium": "Premium chest",
+  "premiumHint": "Rare or better, every time",
+  "regular": "Regular chest",
+  "regularHint": "Bought with coins"
+ },
  "clan": {
   "ask": "Ask to join",
   "create": "Make clan",
@@ -724,6 +737,7 @@
   "after": "Balance after",
   "bought": "It’s yours!",
   "buy": "Buy",
+  "chests": "Chests",
   "copy": "Copy",
   "daily": "Daily rotation",
   "donationsOff": "Getting gems isn’t available right now.",

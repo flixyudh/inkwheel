@@ -314,3 +314,73 @@ describe('email accounts', () => {
     expect(codes).toContain(429);
   });
 });
+
+describe('shop chests', () => {
+  const buy = (g: { h: Record<string, string> }, payload: object, key = randomUUID()) => app.inject({ method: 'POST', url: '/v1/shop/buy', headers: { ...g.h, 'idempotency-key': key }, payload });
+  const fund = (id: string, coins: number, gems: number) => getDb().updateTable('wallets').set({ coins, gems }).where('player_id', '=', id).execute();
+
+  it('lists both chests with their odds, and opens Regular chests for coins', async () => {
+    const g = await guest();
+    const shop = (await app.inject({ method: 'GET', url: '/v1/shop', headers: g.h })).json();
+    expect(shop.chests.kinds.map((k: { kind: string }) => k.kind)).toEqual(['regular', 'premium']);
+    expect(shop.chests.kinds[0].odds.legendary).toBe(1);
+    await fund(g.playerId, 100000, 0);
+    const one = await buy(g, { kind: 'chest_regular', count: 1 });
+    expect(one.statusCode, one.body).toBe(200);
+    expect(one.json().pulls.length).toBe(1);
+    expect(one.json().wallet.coins).toBeGreaterThanOrEqual(100000 - 2000);
+    const ten = await buy(g, { kind: 'chest_regular', count: 10 });
+    expect(ten.statusCode, ten.body).toBe(200);
+    expect(ten.json().pulls.length).toBe(10);
+    // Ten for the price of nine; duplicates come back as coins, so the wallet never drops by more than the price.
+    expect(one.json().wallet.coins - ten.json().wallet.coins).toBeLessThanOrEqual(18000);
+    // The same key opens nothing twice.
+    const key = randomUUID();
+    const a = await buy(g, { kind: 'chest_regular', count: 1 }, key);
+    const b = await buy(g, { kind: 'chest_regular', count: 1 }, key);
+    expect(b.headers['idempotent-replay']).toBe('true');
+    expect(b.json().wallet.coins).toBe(a.json().wallet.coins);
+  });
+
+  it('refuses a chest the player cannot afford', async () => {
+    const g = await guest();
+    await fund(g.playerId, 100, 0);
+    const r = await buy(g, { kind: 'chest_regular', count: 1 });
+    expect(r.statusCode).toBeGreaterThanOrEqual(400);
+    expect(r.json().error.code).toBe('NOT_ENOUGH_COINS');
+  });
+
+  it('keeps Premium chests for adults, never rolls a common, and guarantees a legendary by the pity count', async () => {
+    const g = await guest();
+    await fund(g.playerId, 0, 100000);
+    // A guest has no age yet, so the account is in limited mode.
+    expect((await buy(g, { kind: 'chest_premium', count: 1 })).statusCode).toBe(403);
+    await getDb().updateTable('players').set({ age_band: 'adult', consent_status: 'not_needed' }).where('id', '=', g.playerId).execute();
+    const { ITEMS_BY_ID } = await import('@inkwheel/catalog');
+    let legendary = 0;
+    let n = 0;
+    for (let i = 0; i < 4; i++) {
+      const r = await buy(g, { kind: 'chest_premium', count: 10 });
+      expect(r.statusCode, r.body).toBe(200);
+      const pulls = r.json().pulls as string[];
+      expect(pulls.length).toBe(10);
+      for (const id of pulls) {
+        n++;
+        const rar = ITEMS_BY_ID.get(id)!.rarity;
+        expect(rar).not.toBe('common');
+        if (rar === 'legendary') legendary++;
+      }
+      // Each ten holds at least one epic or better.
+      expect(pulls.some((id) => ['epic', 'legendary'].includes(ITEMS_BY_ID.get(id)!.rarity))).toBe(true);
+    }
+    expect(n).toBe(40);
+    expect(legendary).toBeGreaterThanOrEqual(1);
+    const shop = (await app.inject({ method: 'GET', url: '/v1/shop', headers: g.h })).json();
+    expect(shop.chests.kinds[1].available).toBe(true);
+    // Under-13: closed.
+    const kid = await guest();
+    await fund(kid.playerId, 0, 5000);
+    await getDb().updateTable('players').set({ age_band: 'under13', consent_status: 'granted' }).where('id', '=', kid.playerId).execute();
+    expect((await buy(kid, { kind: 'chest_premium', count: 1 })).statusCode).toBe(403);
+  });
+});

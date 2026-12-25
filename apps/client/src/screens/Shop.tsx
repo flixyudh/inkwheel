@@ -15,14 +15,15 @@ import { Button, Countdown, ErrorInline, Icon, ItemCard, ItemThumb, Skeleton, Ta
 import { BottomNav, TopBar } from '../ui/shell.js';
 import { confirmPurchase, openLinkAccount } from '../modals/dialogs.js';
 import { showReward } from '../modals/reward.js';
+import { ChestsTab } from './ShopChests.js';
 
-type Tab = 'items' | 'gems' | 'event';
+type Tab = 'items' | 'chests' | 'gems' | 'event';
 
 /** Shop (Stitch 08): featured offers, the daily rotation, gems by donation, Gold Pass and No ads. */
 export default function Shop({ params }: { params: Record<string, string> }) {
   const { t, i18n } = useTranslation();
   const me = useSession((s) => s.me)!;
-  const [tab, setTab] = useState<Tab>(params.tab === 'gems' ? 'gems' : 'items');
+  const [tab, setTab] = useState<Tab>(params.tab === 'gems' ? 'gems' : params.tab === 'chests' ? 'chests' : 'items');
   const q = useApi<ShopResponse>('/v1/shop');
   useEffect(() => {
     usePopups.getState().setContext('menu');
@@ -56,7 +57,7 @@ export default function Shop({ params }: { params: Record<string, string> }) {
       <TopBar />
       <div className="screen-body">
         <h1 className="headline">{t('nav.shop', 'Shop')}</h1>
-        <Tabs tabs={[{ id: 'items', label: t('shop.items', 'Items') }, { id: 'gems', label: t('shop.gems', 'Gems') }, ...(d?.event ? [{ id: 'event' as const, label: t('shop.event', 'Event') }] : [])]} value={tab} onChange={setTab} />
+        <Tabs tabs={[{ id: 'items', label: t('shop.items', 'Items') }, ...(d?.chests.enabled ? [{ id: 'chests' as const, label: t('shop.chests', 'Chests') }] : []), { id: 'gems', label: t('shop.gems', 'Gems') }, ...(d?.event ? [{ id: 'event' as const, label: t('shop.event', 'Event') }] : [])]} value={tab} onChange={setTab} />
         {q.isLoading && <Skeleton kind="card" n={3} />}
         {q.isError && <ErrorInline message={t('errors.load', 'Could not load. Check your connection.')} onRetry={() => void q.refetch()} />}
         {d && tab === 'items' && (
@@ -102,6 +103,7 @@ export default function Shop({ params }: { params: Record<string, string> }) {
             {d.freeCoins.left > 0 && adsPossible() && !me.noAds && <FreeCoins amount={d.freeCoins.amount} left={d.freeCoins.left} />}
           </>
         )}
+        {d && tab === 'chests' && <ChestsTab d={d} setTab={setTab} />}
         {d && tab === 'gems' && <GemsTab d={d} buy={buy} />}
         {d && tab === 'event' && d.event && (
           <>

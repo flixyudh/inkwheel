@@ -74,6 +74,19 @@
   "safety": "Jangan bagikan data pribadi seperti alamat, sekolah, atau nomor telepon. Ketuk bendera pada pesan untuk melaporkan, atau blokir pengirimnya.",
   "toggle": "Tampilkan obrolan cepat"
  },
+ "chest": {
+  "intro": "Tiap buka memberi item acak. Peluangnya ditampilkan di sini sebelum kamu membeli. Item yang sudah kamu punya berubah jadi koin.",
+  "locked": "Peti Premium tidak tersedia untuk akun ini.",
+  "odds": "Peluang drop",
+  "open1": "Buka ×1",
+  "open10": "Buka ×10",
+  "openTen": "{{name}} ×10",
+  "pity": "Legendaris dijamin",
+  "premium": "Peti Premium",
+  "premiumHint": "Langka atau lebih baik, selalu",
+  "regular": "Peti Biasa",
+  "regularHint": "Dibeli dengan koin"
+ },
  "clan": {
   "ask": "Minta bergabung",
   "create": "Buat klan",
@@ -724,6 +737,7 @@
   "after": "Saldo setelahnya",
   "bought": "Sudah jadi milikmu!",
   "buy": "Beli",
+  "chests": "Peti",
   "copy": "Salin",
   "daily": "Rotasi harian",
   "donationsOff": "Mendapatkan permata belum tersedia saat ini.",

@@ -143,6 +143,12 @@ export const ConfigSchema = T.Object(
     economy: T.Object({
       prices: T.Object({ common: Int(), rare: Int(), epic: Int(), rareGems: Int(), epicGems: Int(), legendaryGems: Int() }),
       chests: T.Record(T.String(), T.Object({ items: Int(0, 10), coins: T.Tuple([Int(), Int()]), odds: T.Record(T.String(), Num(0, 100)) })),
+      /** Shop chests: Regular (coins) and Premium (gems), each opened once or ten at a time. Odds are shown before buying. */
+      gacha: T.Object({
+        enabled: T.Boolean(),
+        regular: T.Object({ price: Int(), tenPrice: Int(), odds: T.Record(T.String(), Num(0, 100)), tenMin: T.String(), pity: Int(0, 1000) }),
+        premium: T.Object({ price: Int(), tenPrice: Int(), odds: T.Record(T.String(), Num(0, 100)), tenMin: T.String(), pity: Int(0, 1000) }),
+      }),
       dailyShopSize: Int(1, 20),
       shopWeights: T.Record(T.String(), Num(0, 1000)),
       nameChangeGems: Int(),
@@ -319,6 +325,13 @@ export const DEFAULT_CONFIG: GameConfig = {
       pass: { items: 2, coins: [300, 500], odds: { common: 45, rare: 40, epic: 13, legendary: 2 } },
       prestige: { items: 3, coins: [800, 1200], odds: { common: 30, rare: 45, epic: 20, legendary: 5 } },
     },
+    gacha: {
+      enabled: true,
+      // Regular chest: coins. A ten-open costs nine and holds at least one rare.
+      regular: { price: 2000, tenPrice: 18000, odds: { common: 65, rare: 27, epic: 7, legendary: 1 }, tenMin: 'rare', pity: 0 },
+      // Premium chest: gems. Never a common; a ten-open costs nine, holds at least one epic, and a legendary is guaranteed by the 40th item.
+      premium: { price: 150, tenPrice: 1350, odds: { common: 0, rare: 55, epic: 37, legendary: 8 }, tenMin: 'epic', pity: 40 },
+    },
     dailyShopSize: 6,
     shopWeights: { common: 50, rare: 35, epic: 15 },
     nameChangeGems: 500,
@@ -364,6 +377,7 @@ export const FORBIDDEN_EXPERIMENT_PATHS = ['race.', 'bots.tiers', 'weather.'];
 export const HIGH_RISK_PATHS = [
   'economy.prices',
   'economy.chests',
+  'economy.gacha',
   'pass.goldPassGems',
   'pass.goldPassPlus10Gems',
   'limits.spendMonthlyIdr',
@@ -386,6 +400,12 @@ export function checkConfig(doc: unknown): ConfigCheck {
     const sum = Object.values(chest.odds).reduce((a, b) => a + b, 0);
     if (Math.abs(sum - 100) > 0.001) errors.push(`/economy/chests/${k}/odds: must add up to 100 (got ${sum})`);
     if (chest.coins[0] > chest.coins[1]) errors.push(`/economy/chests/${k}/coins: min above max`);
+  }
+  for (const [k, g] of Object.entries(c.economy.gacha)) {
+    if (typeof g !== 'object') continue;
+    const sum = Object.values(g.odds).reduce((a, b) => a + b, 0);
+    if (Math.abs(sum - 100) > 0.001) errors.push(`/economy/gacha/${k}/odds: must add up to 100 (got ${sum})`);
+    if (!(g.tenMin in g.odds)) errors.push(`/economy/gacha/${k}/tenMin: not a rarity in the odds`);
   }
   for (const ex of c.experiments) {
     if (FORBIDDEN_EXPERIMENT_PATHS.some((p) => ex.path.startsWith(p))) errors.push(`/experiments/${ex.id}: may not change race performance (${ex.path})`);

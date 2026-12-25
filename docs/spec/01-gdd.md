@@ -352,9 +352,10 @@ A free player who plays 15 minutes a day (about 6 races and all 3 daily missions
 
 ### Chests
 
-- Chests come from the daily mission set, World Tour stars, level-ups and the pass. They are never sold for money.
+- Reward chests come from the daily mission set, World Tour stars, level-ups and the pass. They are free.
+- The Shop sells two random chests, each opened once or ten at a time (ten cost the price of nine). The **Regular chest** costs coins (default 2,000; odds common 65, rare 27, epic 7, legendary 1; a ten holds at least one rare). The **Premium chest** costs gems (default 150; never a common: rare 55, epic 37, legendary 8; a ten holds at least one epic; a legendary is guaranteed once 40 items have passed without one, shown as a counter). Prices and odds are config (`economy.gacha`) and count as high-risk keys.
 - Every chest shows its exact drop odds before it opens. A duplicate item is refunded in coins at 50% of its coin price, or 400 coins for items with no coin price.
-- No paid random boxes anywhere. Everything for sale is shown before purchase, because paid loot boxes are restricted or banned in several markets and erode trust.
+- Random boxes exist only as the two Shop chests above. Their odds, prices, the ten-open guarantee and the pity counter are shown before purchase. Premium chests are closed to under-13 accounts and to accounts in limited mode, and gems themselves stay behind the existing monthly spend limit for minors. Everything else for sale is shown before purchase. Paid loot boxes are restricted or banned in some markets, so the region block list and the `economy.gacha.enabled` switch can turn the chests off per release.
 
 ### Sinks and inflation control
 
@@ -465,7 +466,7 @@ These base prices sit inside the 2026 hybrid-casual ranges of $1 to 3 starter pa
 ### Fairness guardrails
 
 - No product contains anything that changes race performance.
-- No paid random rewards.
+- Paid random rewards are limited to the Shop chests, with the guardrails above.
 - A spending limit for players who state they are under 18 at sign-up: 50 USD a month by default, set in config.
 
 ## Social: friends and clans
